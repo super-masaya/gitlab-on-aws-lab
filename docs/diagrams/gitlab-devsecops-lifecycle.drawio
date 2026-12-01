@@ -1,0 +1,97 @@
+<mxfile host="app.diagrams.net" modified="2026-12-01T10:30:00.000Z" agent="Antigravity" version="24.7.17" type="device">
+  <diagram id="gitlab-devsecops-lifecycle" name="GitLab DevSecOps Lifecycle">
+    <mxGraphModel dx="1260" dy="580" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1220" pageHeight="520" background="#FFFFFF" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- Title -->
+        <mxCell id="title" value="GitLab における DevSecOps 開発ライフサイクル（One DevSecOps Platform）" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=18;fontStyle=1;fontColor=#232F3E;" vertex="1" parent="1">
+          <mxGeometry x="30" y="16" width="840" height="32" as="geometry" />
+        </mxCell>
+
+        <!-- Outer Platform Container -->
+        <mxCell id="platform" value="GitLab 単一プラットフォーム（単一アプリケーション・単一権限管理・単一データ基盤）" style="rounded=1;whiteSpace=wrap;html=1;container=1;collapsible=0;fillColor=#F8F9FA;strokeColor=#FC6D26;strokeWidth=2;verticalAlign=top;align=left;spacingLeft=18;spacingTop=10;fontSize=13;fontStyle=1;fontColor=#C84B0E;" vertex="1" parent="1">
+          <mxGeometry x="30" y="62" width="1160" height="430" as="geometry" />
+        </mxCell>
+
+        <!-- Top Row (1 -> 2 -> 3 -> 4) -->
+        <mxCell id="st1" value="&lt;b&gt;1. Plan&lt;/b&gt;&lt;br&gt;&lt;br&gt;Issue / Epic&lt;br&gt;要件・タスク管理" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E7F5FF;strokeColor=#1971C2;strokeWidth=2;fontSize=13;fontColor=#1864AB;" vertex="1" parent="platform">
+          <mxGeometry x="45" y="62" width="220" height="104" as="geometry" />
+        </mxCell>
+
+        <mxCell id="st2" value="&lt;b&gt;2. Create&lt;/b&gt;&lt;br&gt;&lt;br&gt;Branch作成・実装&lt;br&gt;Merge Request (MR)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E3FAFC;strokeColor=#0C8599;strokeWidth=2;fontSize=13;fontColor=#0B7285;" vertex="1" parent="platform">
+          <mxGeometry x="330" y="62" width="220" height="104" as="geometry" />
+        </mxCell>
+
+        <mxCell id="st3" value="&lt;b&gt;3. Verify (CI)&lt;/b&gt;&lt;br&gt;&lt;br&gt;自動ビルド・テスト&lt;br&gt;(GitLab Runner)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF4E6;strokeColor=#E8590C;strokeWidth=2;fontSize=13;fontColor=#D9480F;" vertex="1" parent="platform">
+          <mxGeometry x="615" y="62" width="220" height="104" as="geometry" />
+        </mxCell>
+
+        <mxCell id="st4" value="&lt;b&gt;4. Secure&lt;/b&gt;&lt;br&gt;&lt;br&gt;SAST / Secret検知&lt;br&gt;依存・コンテナ・IaC検査" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFE3E3;strokeColor=#E03131;strokeWidth=2;fontSize=13;fontColor=#A61E1E;" vertex="1" parent="platform">
+          <mxGeometry x="900" y="62" width="220" height="104" as="geometry" />
+        </mxCell>
+
+        <!-- Center Core Callout -->
+        <mxCell id="core_badge" value="Merge Request (MR) 1画面に「コード差分・CIテスト結果・セキュリティ脆弱性・承認状況」を集約" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF8F0;strokeColor=#FC6D26;dashed=1;strokeWidth=1.5;fontSize=12;fontStyle=1;fontColor=#B84309;" vertex="1" parent="platform">
+          <mxGeometry x="220" y="205" width="720" height="44" as="geometry" />
+        </mxCell>
+
+        <!-- Bottom Row (7 <- 6 <- 5) -->
+        <mxCell id="st7" value="&lt;b&gt;7. Govern / Monitor&lt;/b&gt;&lt;br&gt;&lt;br&gt;監査ログ・権限統制&lt;br&gt;脆弱性管理・監視" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F3F0FF;strokeColor=#6741D9;strokeWidth=2;fontSize=13;fontColor=#5F3DC4;" vertex="1" parent="platform">
+          <mxGeometry x="135" y="288" width="250" height="104" as="geometry" />
+        </mxCell>
+
+        <mxCell id="st6" value="&lt;b&gt;6. Release / Deploy&lt;/b&gt;&lt;br&gt;&lt;br&gt;dev → stg → prod&lt;br&gt;承認ゲート付きCD" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EBFBEE;strokeColor=#2B8A3E;strokeWidth=2;fontSize=13;fontColor=#237032;" vertex="1" parent="platform">
+          <mxGeometry x="455" y="288" width="250" height="104" as="geometry" />
+        </mxCell>
+
+        <mxCell id="st5" value="&lt;b&gt;5. Package&lt;/b&gt;&lt;br&gt;&lt;br&gt;Artifacts / Registry&lt;br&gt;(Amazon S3保存)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF9DB;strokeColor=#E67700;strokeWidth=2;fontSize=13;fontColor=#B35900;" vertex="1" parent="platform">
+          <mxGeometry x="775" y="288" width="250" height="104" as="geometry" />
+        </mxCell>
+
+        <!-- Arrows -->
+        <mxCell id="e12" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#232F3E;strokeWidth=2.5;endArrow=block;endFill=1;" edge="1" parent="platform" source="st1" target="st2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e23" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#232F3E;strokeWidth=2.5;endArrow=block;endFill=1;" edge="1" parent="platform" source="st2" target="st3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e34" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#232F3E;strokeWidth=2.5;endArrow=block;endFill=1;" edge="1" parent="platform" source="st3" target="st4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- 4 -> 5 -->
+        <mxCell id="e45" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#232F3E;strokeWidth=2.5;endArrow=block;endFill=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="platform" source="st4" target="st5">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1080" y="166" />
+              <mxPoint x="1080" y="340" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- 5 -> 6 -->
+        <mxCell id="e56" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#232F3E;strokeWidth=2.5;endArrow=block;endFill=1;" edge="1" parent="platform" source="st5" target="st6">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- 6 -> 7 -->
+        <mxCell id="e67" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#232F3E;strokeWidth=2.5;endArrow=block;endFill=1;" edge="1" parent="platform" source="st6" target="st7">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- 7 -> 1 (Feedback) -->
+        <mxCell id="e71" value="継続的フィードバック" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#6741D9;strokeWidth=2.5;dashed=1;endArrow=block;endFill=1;fontSize=12;fontStyle=1;fontColor=#5F3DC4;labelBackgroundColor=#F8F9FA;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.25;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="platform" source="st7" target="st1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="75" y="340" />
+              <mxPoint x="75" y="200" />
+              <mxPoint x="100" y="200" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

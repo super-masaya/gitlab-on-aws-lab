@@ -1,0 +1,23 @@
+# 改行コードの自動判定を有効化
+* text=auto
+
+# Terraform / Linux EC2向けスクリプト・設定ファイルはLFに統一（WindowsのCRLF混入防止）
+*.tf text eol=lf
+*.tfvars text eol=lf
+*.tfvars.example text eol=lf
+*.hcl text eol=lf
+*.sh text eol=lf
+*.tftpl text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.json text eol=lf
+*.md text eol=lf
+*.drawio text eol=lf
+
+# バイナリファイル
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.pdf binary

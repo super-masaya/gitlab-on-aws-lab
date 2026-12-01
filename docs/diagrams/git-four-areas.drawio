@@ -1,0 +1,101 @@
+<mxfile host="app.diagrams.net" modified="2026-12-01T10:35:00.000Z" agent="Antigravity" version="24.7.17" type="device">
+  <diagram id="git-four-areas" name="Git Four Areas and Command Flow">
+    <mxGraphModel dx="1320" dy="580" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1280" pageHeight="520" background="#FFFFFF" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- Title -->
+        <mxCell id="title" value="Git の「4つの領域」と基本コマンドのデータ移動" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=18;fontStyle=1;fontColor=#232F3E;" vertex="1" parent="1">
+          <mxGeometry x="30" y="16" width="760" height="32" as="geometry" />
+        </mxCell>
+
+        <!-- Local PC Container -->
+        <mxCell id="grp_local" value="ローカル PC 内（オフラインで作業・履歴記録が可能）" style="rounded=1;arcSize=5;whiteSpace=wrap;html=1;container=1;collapsible=0;fillColor=#F8FBFF;strokeColor=#1971C2;strokeWidth=2;dashed=1;verticalAlign=top;align=left;spacingLeft=18;spacingTop=10;fontSize=13;fontStyle=1;fontColor=#1864AB;" vertex="1" parent="1">
+          <mxGeometry x="30" y="64" width="880" height="420" as="geometry" />
+        </mxCell>
+
+        <!-- Remote Container -->
+        <mxCell id="grp_remote" value="GitLab サーバー上（AWS EC2 / Gitaly + EBS）" style="rounded=1;arcSize=5;whiteSpace=wrap;html=1;container=1;collapsible=0;fillColor=#FFF8F0;strokeColor=#FC6D26;strokeWidth=2;verticalAlign=top;align=left;spacingLeft=18;spacingTop=10;fontSize=13;fontStyle=1;fontColor=#C84B0E;" vertex="1" parent="1">
+          <mxGeometry x="945" y="64" width="305" height="420" as="geometry" />
+        </mxCell>
+
+        <!-- Area 1: Working Tree -->
+        <mxCell id="a1" value="&lt;b&gt;1. Working Tree&lt;/b&gt;&lt;br&gt;（作業ディレクトリ）&lt;br&gt;&lt;br&gt;エディタでファイルを&lt;br&gt;普通に編集する場所" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1971C2;strokeWidth=2;fontSize=13;fontColor=#232F3E;" vertex="1" parent="1">
+          <mxGeometry x="60" y="168" width="220" height="130" as="geometry" />
+        </mxCell>
+
+        <!-- Area 2: Staging Area -->
+        <mxCell id="a2" value="&lt;b&gt;2. Staging Area (Index)&lt;/b&gt;&lt;br&gt;（ステージング領域）&lt;br&gt;&lt;br&gt;次のコミットに含める変更を&lt;br&gt;選んで並べる待合室" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E7F5FF;strokeColor=#1971C2;strokeWidth=2;fontSize=13;fontColor=#232F3E;" vertex="1" parent="1">
+          <mxGeometry x="360" y="168" width="220" height="130" as="geometry" />
+        </mxCell>
+
+        <!-- Area 3: Local Repository -->
+        <mxCell id="a3" value="&lt;b&gt;3. Local Repository&lt;/b&gt;&lt;br&gt;（.git フォルダ）&lt;br&gt;&lt;br&gt;自分の PC 内の&lt;br&gt;履歴データベース" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#D0EBFF;strokeColor=#1864AB;strokeWidth=2;fontSize=13;fontColor=#232F3E;" vertex="1" parent="1">
+          <mxGeometry x="660" y="168" width="220" height="130" as="geometry" />
+        </mxCell>
+
+        <!-- Area 4: Remote Repository -->
+        <mxCell id="a4" value="&lt;b&gt;4. Remote Repository&lt;/b&gt;&lt;br&gt;（GitLab / Gitaly + EBS）&lt;br&gt;&lt;br&gt;チーム全員で共有する&lt;br&gt;中央リポジトリ（CI/CD起点）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFE8CC;strokeColor=#E8590C;strokeWidth=2;fontSize=13;fontColor=#232F3E;" vertex="1" parent="1">
+          <mxGeometry x="985" y="168" width="230" height="130" as="geometry" />
+        </mxCell>
+
+        <!-- Forward Arrows (Top: add -> commit -> push) -->
+        <mxCell id="e_add" value="git add" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#2B8A3E;strokeWidth=2.5;endArrow=block;endFill=1;fontSize=12;fontStyle=1;fontColor=#1B6E2D;labelBackgroundColor=#F8FBFF;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="a1" target="a2">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="170" y="128" />
+              <mxPoint x="470" y="128" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="e_commit" value="git commit" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#2B8A3E;strokeWidth=2.5;endArrow=block;endFill=1;fontSize=12;fontStyle=1;fontColor=#1B6E2D;labelBackgroundColor=#F8FBFF;exitX=0.7;exitY=0;exitDx=0;exitDy=0;entryX=0.3;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="a2" target="a3">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="514" y="128" />
+              <mxPoint x="726" y="128" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="e_push" value="git push" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#E8590C;strokeWidth=2.5;endArrow=block;endFill=1;fontSize=12;fontStyle=1;fontColor=#D9480F;labelBackgroundColor=#FFFFFF;exitX=0.7;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="a3" target="a4">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="814" y="128" />
+              <mxPoint x="1100" y="128" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Reverse Arrows (Bottom: fetch, merge/switch, pull) -->
+        <mxCell id="e_fetch" value="git fetch（履歴のみ取得・安全）" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#1971C2;strokeWidth=2.5;endArrow=block;endFill=1;fontSize=12;fontStyle=1;fontColor=#1864AB;labelBackgroundColor=#FFFFFF;exitX=0.3;exitY=1;exitDx=0;exitDy=0;entryX=0.7;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="a4" target="a3">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1054" y="352" />
+              <mxPoint x="814" y="352" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="e_merge" value="git merge / git switch" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#1971C2;strokeWidth=2.5;endArrow=block;endFill=1;fontSize=12;fontStyle=1;fontColor=#1864AB;labelBackgroundColor=#F8FBFF;exitX=0.3;exitY=1;exitDx=0;exitDy=0;entryX=0.7;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="a3" target="a1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="726" y="352" />
+              <mxPoint x="214" y="352" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="e_pull" value="git pull（= git fetch + git merge を一括実行）" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#6741D9;strokeWidth=2.5;dashed=1;endArrow=block;endFill=1;fontSize=12;fontStyle=1;fontColor=#5F3DC4;labelBackgroundColor=#FFFFFF;exitX=0.7;exitY=1;exitDx=0;exitDy=0;entryX=0.3;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="a4" target="a1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1146" y="428" />
+              <mxPoint x="126" y="428" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

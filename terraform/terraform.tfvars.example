@@ -1,0 +1,25 @@
+# このファイルを terraform.tfvars にコピーして値を設定してください。
+# terraform.tfvars は .gitignore で除外されています。
+
+aws_region   = "ap-northeast-1"
+project_name = "gitlab-lab"
+environment  = "dev"
+
+# 学習時は true（NAT GW 1台でコスト削減）、本番HA構成では false（各AZに配置）
+single_nat_gateway = true
+
+# 学習時は false（コスト削減）、本番HA構成では true（RDS/ElastiCache Multi-AZ）
+db_multi_az = false
+
+# 自分のグローバルIPアドレスを /32 で指定してください
+# 確認コマンド例: curl -s https://checkip.amazonaws.com
+allowed_cidr_blocks = [
+  "203.0.113.10/32",
+]
+
+# --- パターンA: お名前.com DNS + AWS ACM でHTTPS化 ---
+enable_https       = true
+gitlab_domain_name = "gitlab.yourdomain.com"
+
+# Amazon SES (SMTP TCP 587) を有効化する場合は true に変更
+enable_ses_egress = false

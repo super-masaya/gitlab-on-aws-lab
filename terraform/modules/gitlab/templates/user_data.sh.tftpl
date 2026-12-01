@@ -1,0 +1,159 @@
+#!/usr/bin/env bash
+# GitLab Omnibus 自動セットアップスクリプト
+# ※ 認証情報は Secrets Manager から実行時に取得し、ログには一切出力しません。
+set -euo pipefail
+
+LOG_FILE="/var/log/gitlab-bootstrap.log"
+log() {
+  echo "[$(date -Iseconds)] $1" | tee -a "$LOG_FILE"
+}
+
+log "=== GitLab bootstrap start ==="
+
+# 1. ピークメモリ対策として2GBのスワップを作成（8GB RAM環境での安定化）
+if [ ! -f /swapfile ]; then
+  log "Creating 2GB swapfile..."
+  fallocate -l 2G /swapfile
+  chmod 600 /swapfile
+  mkswap /swapfile
+  swapon /swapfile
+  echo '/swapfile none swap sw 0 0' >> /etc/fstab
+fi
+
+# 2. 必要パッケージと AWS CLI v2 の導入
+log "Installing prerequisites..."
+export DEBIAN_FRONTEND=noninteractive
+apt-get update -y
+apt-get install -y curl jq ca-certificates unzip tzdata
+
+if ! command -v aws >/dev/null 2>&1; then
+  log "Installing AWS CLI v2..."
+  curl -fsSL "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o /tmp/awscliv2.zip
+  unzip -q /tmp/awscliv2.zip -d /tmp
+  /tmp/aws/install
+  rm -rf /tmp/aws /tmp/awscliv2.zip
+fi
+
+# 3. Secrets Manager から DB / ElastiCache 接続情報を安全に取得（出力抑止）
+log "Fetching database and cache credentials from AWS Secrets Manager..."
+RDS_JSON="$(aws secretsmanager get-secret-value \
+  --region "${aws_region}" \
+  --secret-id "${rds_secret_arn}" \
+  --query SecretString \
+  --output text)"
+
+REDIS_JSON="$(aws secretsmanager get-secret-value \
+  --region "${aws_region}" \
+  --secret-id "${redis_secret_arn}" \
+  --query SecretString \
+  --output text)"
+
+DB_HOST="$(printf '%s' "$RDS_JSON" | jq -r '.host')"
+DB_PORT="$(printf '%s' "$RDS_JSON" | jq -r '.port')"
+DB_NAME="$(printf '%s' "$RDS_JSON" | jq -r '.dbname')"
+DB_USER="$(printf '%s' "$RDS_JSON" | jq -r '.username')"
+DB_PASS="$(printf '%s' "$RDS_JSON" | jq -r '.password')"
+
+REDIS_HOST="$(printf '%s' "$REDIS_JSON" | jq -r '.host')"
+REDIS_PORT="$(printf '%s' "$REDIS_JSON" | jq -r '.port')"
+REDIS_PASS="$(printf '%s' "$REDIS_JSON" | jq -r '.auth_token')"
+
+unset RDS_JSON REDIS_JSON
+
+# 4. パッケージ導入前に /etc/gitlab/gitlab.rb を 0600 権限で先行配置
+# （デフォルト設定で同梱 PostgreSQL / Redis が誤起動するのを確実に防止）
+log "Generating /etc/gitlab/gitlab.rb..."
+mkdir -p /etc/gitlab
+chmod 700 /etc/gitlab
+umask 077
+cat > /etc/gitlab/gitlab.rb <<EOF
+# Managed by Terraform bootstrap (AWS Best Practices configuration)
+external_url '${gitlab_external_url}'
+
+# --- ALB 後ろでのリバースプロキシ設定 ---
+# ALBでTLS終端し、EC2内部はHTTP(80)で受ける
+nginx['listen_port'] = 80
+nginx['listen_https'] = false
+%{ if enable_https ~}
+nginx['proxy_set_headers'] = {
+  "X-Forwarded-Proto" => "https",
+  "X-Forwarded-Ssl" => "on"
+}
+%{ endif ~}
+
+# ALBヘルスチェック (/-/health) をVPC内から許可
+gitlab_rails['monitoring_whitelist'] = ['127.0.0.0/8', '${vpc_cidr}']
+
+# --- 組み込みDB/Redisを無効化（AWSマネージドサービスへ完全分離） ---
+postgresql['enable'] = false
+redis['enable'] = false
+
+# --- 外部データベース: Amazon RDS for PostgreSQL 17 ---
+gitlab_rails['db_adapter'] = 'postgresql'
+gitlab_rails['db_encoding'] = 'unicode'
+gitlab_rails['db_host'] = '$DB_HOST'
+gitlab_rails['db_port'] = $DB_PORT
+gitlab_rails['db_database'] = '$DB_NAME'
+gitlab_rails['db_username'] = '$DB_USER'
+gitlab_rails['db_password'] = '$DB_PASS'
+gitlab_rails['db_sslmode'] = 'require'
+
+# --- 外部キャッシュ・キュー: Amazon ElastiCache for Valkey 7.2 (TLS + AUTH) ---
+gitlab_rails['redis_host'] = '$REDIS_HOST'
+gitlab_rails['redis_port'] = $REDIS_PORT
+gitlab_rails['redis_password'] = '$REDIS_PASS'
+gitlab_rails['redis_ssl'] = true
+
+# --- 外部オブジェクトストレージ: Amazon S3 (IAM Role / SSE-KMS / 静的キー不使用) ---
+gitlab_rails['object_store']['enabled'] = true
+gitlab_rails['object_store']['proxy_download'] = true
+gitlab_rails['object_store']['connection'] = {
+  'provider' => 'AWS',
+  'region' => '${aws_region}',
+  'use_iam_profile' => true
+}
+gitlab_rails['object_store']['storage_options'] = {
+  'server_side_encryption' => 'aws:kms',
+  'server_side_encryption_kms_key_id' => '${kms_key_arn}'
+}
+gitlab_rails['object_store']['objects']['artifacts']['bucket'] = '${s3_artifacts_bucket}'
+gitlab_rails['object_store']['objects']['lfs']['bucket'] = '${s3_lfs_bucket}'
+gitlab_rails['object_store']['objects']['uploads']['bucket'] = '${s3_uploads_bucket}'
+gitlab_rails['object_store']['objects']['packages']['bucket'] = '${s3_packages_bucket}'
+gitlab_rails['object_store']['objects']['external_diffs']['enabled'] = false
+gitlab_rails['object_store']['objects']['terraform_state']['enabled'] = false
+gitlab_rails['object_store']['objects']['ci_secure_files']['enabled'] = false
+gitlab_rails['object_store']['objects']['dependency_proxy']['enabled'] = false
+gitlab_rails['object_store']['objects']['pages']['enabled'] = false
+
+# --- バックアップ保存先: Amazon S3 (IAM Role / SSE-KMS) ---
+gitlab_rails['backup_upload_connection'] = {
+  'provider' => 'AWS',
+  'region' => '${aws_region}',
+  'use_iam_profile' => true
+}
+gitlab_rails['backup_upload_remote_directory'] = '${s3_backups_bucket}'
+gitlab_rails['backup_upload_storage_options'] = {
+  'server_side_encryption' => 'aws:kms',
+  'server_side_encryption_kms_key_id' => '${kms_key_arn}'
+}
+gitlab_rails['backup_keep_time'] = 604800
+
+# --- 学習環境向けメモリチューニング（t3.large 8GB RAMで安定稼働） ---
+puma['worker_processes'] = 2
+sidekiq['concurrency'] = 10
+EOF
+
+chmod 600 /etc/gitlab/gitlab.rb
+unset DB_PASS REDIS_PASS
+
+# 5. GitLab Omnibus 公式リポジトリ登録とインストール（先行作成した gitlab.rb を保持）
+log "Installing GitLab Omnibus (${gitlab_package_stream})..."
+curl -fsSL "https://packages.gitlab.com/install/repositories/gitlab/${gitlab_package_stream}/script.deb.sh" | bash
+apt-get install -y -o Dpkg::Options::="--force-confold" "${gitlab_package_stream}"
+
+# 6. GitLab の初回設定・DBマイグレーション・起動を実行
+log "Running gitlab-ctl reconfigure (this may take 5-10 minutes)..."
+gitlab-ctl reconfigure >> "$LOG_FILE" 2>&1
+
+log "=== GitLab bootstrap completed successfully ==="
