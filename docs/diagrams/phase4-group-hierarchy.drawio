@@ -1,0 +1,102 @@
+<mxfile host="app.diagrams.net" modified="2026-12-02T09:37:00.000Z" agent="Antigravity" version="24.7.17" type="device">
+  <diagram id="phase4-group-hierarchy" name="GitLab Group Hierarchy and RBAC">
+    <mxGraphModel dx="1240" dy="580" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1220" pageHeight="560" background="#FFFFFF" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <mxCell id="title" value="GitLab 多階層サブグループ構造と権限継承・最小権限設計" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=18;fontStyle=1;fontColor=#232F3E;" vertex="1" parent="1">
+          <mxGeometry x="30" y="16" width="820" height="32" as="geometry" />
+        </mxCell>
+
+        <mxCell id="root_grp" value="&lt;b&gt;トップグループ: org-root&lt;/b&gt;&lt;br&gt;全社共通 Push Rules・グループ保護ブランチ・可視性 Private 強制" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F3F0FF;strokeColor=#6741D9;strokeWidth=2;fontSize=12;fontColor=#232F3E;" vertex="1" parent="1">
+          <mxGeometry x="360" y="68" width="500" height="64" as="geometry" />
+        </mxCell>
+
+        <mxCell id="co_a" value="&lt;b&gt;サブグループ: company-a（事業会社A）&lt;/b&gt;&lt;br&gt;上位の統制ポリシーを自動継承" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E7F5FF;strokeColor=#1971C2;strokeWidth=2;fontSize=12;fontColor=#1864AB;" vertex="1" parent="1">
+          <mxGeometry x="100" y="188" width="310" height="64" as="geometry" />
+        </mxCell>
+
+        <mxCell id="co_b" value="&lt;b&gt;サブグループ: company-b（事業会社B）&lt;/b&gt;&lt;br&gt;別事業会社との情報隔壁（Private分離）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E7F5FF;strokeColor=#1971C2;strokeWidth=2;fontSize=12;fontColor=#1864AB;" vertex="1" parent="1">
+          <mxGeometry x="455" y="188" width="310" height="64" as="geometry" />
+        </mxCell>
+
+        <mxCell id="tmpl_proj" value="&lt;b&gt;プロジェクト: project-templates&lt;/b&gt;&lt;br&gt;標準プロジェクト／MR・Issueテンプレート格納" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E6FCF5;strokeColor=#099268;strokeWidth=2;fontSize=12;fontColor=#087F5B;" vertex="1" parent="1">
+          <mxGeometry x="815" y="188" width="365" height="64" as="geometry" />
+        </mxCell>
+
+        <mxCell id="dept_infra" value="&lt;b&gt;サブグループ: dept-infra&lt;/b&gt;&lt;br&gt;（基盤部門）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EBFBEE;strokeColor=#2B8A3E;strokeWidth=2;fontSize=12;fontColor=#1B6E2D;" vertex="1" parent="1">
+          <mxGeometry x="40" y="316" width="260" height="64" as="geometry" />
+        </mxCell>
+
+        <mxCell id="dept_app" value="&lt;b&gt;サブグループ: dept-app&lt;/b&gt;&lt;br&gt;（業務アプリ部門 / ADグループ同期）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EBFBEE;strokeColor=#2B8A3E;strokeWidth=2;fontSize=12;fontColor=#1B6E2D;" vertex="1" parent="1">
+          <mxGeometry x="345" y="316" width="320" height="64" as="geometry" />
+        </mxCell>
+
+        <mxCell id="proj_docs" value="&lt;b&gt;プロジェクト: system-alpha-docs&lt;/b&gt;&lt;br&gt;設計成果物リポジトリ&lt;br&gt;（.gitattributes による Git LFS + S3保管）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF4E6;strokeColor=#D9480F;strokeWidth=2;fontSize=11;fontColor=#232F3E;" vertex="1" parent="1">
+          <mxGeometry x="175" y="444" width="300" height="76" as="geometry" />
+        </mxCell>
+
+        <mxCell id="proj_src" value="&lt;b&gt;プロジェクト: system-alpha-src&lt;/b&gt;&lt;br&gt;ソースコードリポジトリ&lt;br&gt;（MR必須承認 + CODEOWNERS 適用）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF4E6;strokeColor=#D9480F;strokeWidth=2;fontSize=11;fontColor=#232F3E;" vertex="1" parent="1">
+          <mxGeometry x="510" y="444" width="300" height="76" as="geometry" />
+        </mxCell>
+
+        <mxCell id="rbac_note" value="&lt;b&gt;【権限継承とロール付与の設計原則】&lt;/b&gt;&lt;br&gt;・上位グループの権限は配下すべてへ自動継承&lt;br&gt;　（※下位階層での権限降格・非表示化は不可）&lt;br&gt;・親グループには直接ユーザーを大量追加しない&lt;br&gt;・案件サブグループ単位で AD セキュリティグループ&lt;br&gt;　と紐付けて最小権限（Developer / Maintainer）付与&lt;br&gt;・横断監査等は「Invite a group」で上限ロール制限" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=14;fillColor=#FFF9DB;strokeColor=#F08C00;strokeWidth=2;fontSize=11;fontColor=#232F3E;" vertex="1" parent="1">
+          <mxGeometry x="840" y="316" width="345" height="204" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e_root_coa" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#6741D9;strokeWidth=2;endArrow=block;endFill=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="root_grp" target="co_a">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="610" y="158" />
+              <mxPoint x="255" y="158" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_root_cob" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#6741D9;strokeWidth=2;endArrow=block;endFill=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="root_grp" target="co_b">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_root_tmpl" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#099268;strokeWidth=2;dashed=1;endArrow=block;endFill=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="root_grp" target="tmpl_proj">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="610" y="158" />
+              <mxPoint x="998" y="158" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_coa_infra" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#1971C2;strokeWidth=2;endArrow=block;endFill=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="co_a" target="dept_infra">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="255" y="284" />
+              <mxPoint x="170" y="284" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_coa_app" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#1971C2;strokeWidth=2;endArrow=block;endFill=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="co_a" target="dept_app">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="255" y="284" />
+              <mxPoint x="505" y="284" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_app_docs" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#2B8A3E;strokeWidth=2;endArrow=block;endFill=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="dept_app" target="proj_docs">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="505" y="412" />
+              <mxPoint x="325" y="412" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_app_src" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#2B8A3E;strokeWidth=2;endArrow=block;endFill=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="dept_app" target="proj_src">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="505" y="412" />
+              <mxPoint x="660" y="412" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

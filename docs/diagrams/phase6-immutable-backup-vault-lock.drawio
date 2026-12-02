@@ -1,0 +1,102 @@
+<mxfile host="app.diagrams.net" modified="2026-12-02T09:41:00.000Z" agent="Antigravity" version="24.7.17" type="device">
+  <diagram id="phase6-immutable-backup" name="Immutable Backup Architecture">
+    <mxGraphModel dx="1280" dy="580" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1280" pageHeight="580" background="#FFFFFF" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <mxCell id="title" value="大規模構成のコンポーネント別バックアップと改ざん防止（Vault Lock / S3 Object Lock）" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=18;fontStyle=1;fontColor=#232F3E;" vertex="1" parent="1">
+          <mxGeometry x="30" y="16" width="980" height="32" as="geometry" />
+        </mxCell>
+
+        <!-- Source Production Environment -->
+        <mxCell id="src_env" value="本番稼働ストレージ（Multi-AZ）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E7F5FF;strokeColor=#1971C2;strokeWidth=2;verticalAlign=top;fontSize=13;fontStyle=1;fontColor=#1864AB;" vertex="1" parent="1">
+          <mxGeometry x="30" y="68" width="465" height="480" as="geometry" />
+        </mxCell>
+
+        <mxCell id="src_rds_box" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1971C2;" vertex="1" parent="src_env">
+          <mxGeometry x="22" y="46" width="420" height="96" as="geometry" />
+        </mxCell>
+        <mxCell id="src_rds_icon" value="" style="sketch=0;outlineConnect=0;gradientColor=none;fillColor=#3B48CC;strokeColor=none;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.rds_postgresql_instance;" vertex="1" parent="src_rds_box">
+          <mxGeometry x="22" y="21" width="54" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="src_rds_txt" value="&lt;b&gt;RDS PostgreSQL ×2（メインDB + Praefect DB）&lt;/b&gt;&lt;br&gt;・自動バックアップ（PITR：秒単位のポイントインタイム復元）&lt;br&gt;・メインDBとPraefect DBは同一時刻へ揃えて復旧" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontSize=11;fontColor=#232F3E;" vertex="1" parent="src_rds_box">
+          <mxGeometry x="92" y="12" width="318" height="72" as="geometry" />
+        </mxCell>
+
+        <mxCell id="src_ebs_box" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1971C2;" vertex="1" parent="src_env">
+          <mxGeometry x="22" y="158" width="420" height="96" as="geometry" />
+        </mxCell>
+        <mxCell id="src_ebs_icon" value="" style="sketch=0;outlineConnect=0;gradientColor=none;fillColor=#7AA116;strokeColor=none;aspect=fixed;shape=mxgraph.aws4.elastic_block_store_volume_gp3;" vertex="1" parent="src_ebs_box">
+          <mxGeometry x="26" y="19" width="46" height="58" as="geometry" />
+        </mxCell>
+        <mxCell id="src_ebs_txt" value="&lt;b&gt;Gitaly データ用 EBS gp3 ボリューム群&lt;/b&gt;&lt;br&gt;・Git リポジトリ実体（巨大tar化を避けスナップショット取得）&lt;br&gt;・AWS KMS カスタマー管理キーで暗号化" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontSize=11;fontColor=#232F3E;" vertex="1" parent="src_ebs_box">
+          <mxGeometry x="92" y="12" width="318" height="72" as="geometry" />
+        </mxCell>
+
+        <mxCell id="src_s3_box" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1971C2;" vertex="1" parent="src_env">
+          <mxGeometry x="22" y="270" width="420" height="92" as="geometry" />
+        </mxCell>
+        <mxCell id="src_s3_icon" value="" style="sketch=0;outlineConnect=0;gradientColor=none;fillColor=#3F8624;strokeColor=none;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.s3;" vertex="1" parent="src_s3_box">
+          <mxGeometry x="22" y="19" width="54" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="src_s3_txt" value="&lt;b&gt;本番 S3 バケット群（LFS / Uploads / Packages 等）&lt;/b&gt;&lt;br&gt;・S3 バージョニング有効化（誤上書き・誤削除からの版復元）" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontSize=11;fontColor=#232F3E;" vertex="1" parent="src_s3_box">
+          <mxGeometry x="92" y="14" width="318" height="64" as="geometry" />
+        </mxCell>
+
+        <mxCell id="src_cfg_box" value="&lt;b&gt;設定・暗号鍵（/etc/gitlab/gitlab-secrets.json・vars.yml）&lt;/b&gt;&lt;br&gt;※標準バックアップに含まれない最重要復号鍵" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF9DB;strokeColor=#F08C00;strokeWidth=1.5;fontSize=11;fontColor=#232F3E;" vertex="1" parent="src_env">
+          <mxGeometry x="22" y="378" width="420" height="80" as="geometry" />
+        </mxCell>
+
+        <!-- Target Immutable WORM Environment -->
+        <mxCell id="worm_env" value="改ざん防止・長期保全領域（WORM：ランサムウェア・特権不正削除を拒否）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF5F5;strokeColor=#C92A2A;strokeWidth=2;verticalAlign=top;fontSize=13;fontStyle=1;fontColor=#A61E1E;" vertex="1" parent="1">
+          <mxGeometry x="665" y="68" width="585" height="480" as="geometry" />
+        </mxCell>
+
+        <mxCell id="vault_box" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#C92A2A;strokeWidth=2;" vertex="1" parent="worm_env">
+          <mxGeometry x="25" y="48" width="535" height="196" as="geometry" />
+        </mxCell>
+        <mxCell id="vault_icon" value="" style="sketch=0;outlineConnect=0;fillColor=#7AA116;strokeColor=#ffffff;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.backup;" vertex="1" parent="vault_box">
+          <mxGeometry x="26" y="66" width="64" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="vault_txt" value="&lt;b&gt;&lt;font color=&quot;#A61E1E&quot;&gt;AWS Backup ボールト + Vault Lock&lt;/font&gt;&lt;/b&gt;&lt;br&gt;・&lt;b&gt;Compliance モード&lt;/b&gt;：Grace Period 経過後は &lt;b&gt;不変（Immutable）&lt;/b&gt; に確定&lt;br&gt;・保持期間満了まで、ルートユーザーや AWS でも削除・期間短縮が一切不可&lt;br&gt;・&lt;b&gt;Governance モード&lt;/b&gt;：特定特権IAMロールのみ操作可能な統制モード&lt;br&gt;（※導入初期は Governance または十分な Grace Period で検証後に確定）" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontSize=11;fontColor=#232F3E;" vertex="1" parent="vault_box">
+          <mxGeometry x="108" y="18" width="415" height="160" as="geometry" />
+        </mxCell>
+
+        <mxCell id="s3_worm_box" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#C92A2A;strokeWidth=2;" vertex="1" parent="worm_env">
+          <mxGeometry x="25" y="264" width="535" height="98" as="geometry" />
+        </mxCell>
+        <mxCell id="s3_worm_icon" value="" style="sketch=0;outlineConnect=0;gradientColor=none;fillColor=#3F8624;strokeColor=none;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.s3;" vertex="1" parent="s3_worm_box">
+          <mxGeometry x="30" y="22" width="54" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="s3_worm_txt" value="&lt;b&gt;&lt;font color=&quot;#A61E1E&quot;&gt;バックアップ専用 S3 バケット + S3 Object Lock&lt;/font&gt;&lt;/b&gt;&lt;br&gt;・S3 Replication で自動複製し、指定リテンション期間中の削除・上書きを拒否" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontSize=11;fontColor=#232F3E;" vertex="1" parent="s3_worm_box">
+          <mxGeometry x="108" y="16" width="415" height="66" as="geometry" />
+        </mxCell>
+
+        <mxCell id="sec_worm_box" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#F08C00;strokeWidth=2;" vertex="1" parent="worm_env">
+          <mxGeometry x="25" y="378" width="535" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="sec_worm_icon" value="" style="sketch=0;outlineConnect=0;gradientColor=none;fillColor=#DD344C;strokeColor=none;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.secrets_manager;" vertex="1" parent="sec_worm_box">
+          <mxGeometry x="32" y="15" width="50" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="sec_worm_txt" value="&lt;b&gt;AWS Secrets Manager / Object Lock 付き暗号化 S3&lt;/b&gt;&lt;br&gt;・gitlab-secrets.json と Ansible Vault 暗号化変数を本体とは独立して世代保護" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontSize=11;fontColor=#232F3E;" vertex="1" parent="sec_worm_box">
+          <mxGeometry x="108" y="12" width="415" height="56" as="geometry" />
+        </mxCell>
+
+        <!-- Edges -->
+        <mxCell id="e_rds_vault" value="日次スナップショット" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#C92A2A;strokeWidth=2.5;endArrow=block;endFill=1;fontSize=10;fontStyle=1;fontColor=#A61E1E;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;entryX=0;entryY=0.3;" edge="1" parent="1" source="src_rds_box" target="vault_box">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_ebs_vault" value="日次スナップショット" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#C92A2A;strokeWidth=2.5;endArrow=block;endFill=1;fontSize=10;fontStyle=1;fontColor=#A61E1E;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;entryX=0;entryY=0.78;" edge="1" parent="1" source="src_ebs_box" target="vault_box">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_s3_rep" value="S3 Replication" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#3F8624;strokeWidth=2.5;endArrow=block;endFill=1;fontSize=10;fontStyle=1;fontColor=#2B8A3E;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="src_s3_box" target="s3_worm_box">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_cfg_sec" value="KMS 暗号化退避" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#F08C00;strokeWidth=2.5;endArrow=block;endFill=1;fontSize=10;fontStyle=1;fontColor=#D9480F;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="src_cfg_box" target="sec_worm_box">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

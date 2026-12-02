@@ -1,0 +1,94 @@
+<mxfile host="app.diagrams.net" modified="2026-12-02T09:37:30.000Z" agent="Antigravity" version="24.7.17" type="device">
+  <diagram id="phase4-ssot-approval-flow" name="SSOT and MR Approval Flow">
+    <mxGraphModel dx="1280" dy="580" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1280" pageHeight="560" background="#FFFFFF" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <mxCell id="title" value="SSOT（唯一無二の正本管理）と Merge Request 承認証跡フロー" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=18;fontStyle=1;fontColor=#232F3E;" vertex="1" parent="1">
+          <mxGeometry x="30" y="16" width="860" height="32" as="geometry" />
+        </mxCell>
+
+        <!-- Swimlane Columns -->
+        <mxCell id="col_dev" value="① 作成者 (Developer)" style="swimlane;startSize=36;rounded=1;whiteSpace=wrap;html=1;fillColor=#E7F5FF;strokeColor=#1971C2;strokeWidth=2;fontSize=13;fontStyle=1;fontColor=#1864AB;" vertex="1" parent="1">
+          <mxGeometry x="30" y="64" width="275" height="466" as="geometry" />
+        </mxCell>
+        <mxCell id="s1" value="&lt;b&gt;1. 規約準拠ブランチ作成 &amp; Push&lt;/b&gt;&lt;br&gt;・feature/* や docs/* を作成&lt;br&gt;・Officeファイルは LFS Lock 取得" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1971C2;strokeWidth=2;fontSize=11;fontColor=#232F3E;" vertex="1" parent="col_dev">
+          <mxGeometry x="20" y="56" width="235" height="76" as="geometry" />
+        </mxCell>
+        <mxCell id="s3" value="&lt;b&gt;2. Merge Request (MR) 起票&lt;/b&gt;&lt;br&gt;・標準テンプレートで変更理由や&lt;br&gt;　影響範囲・確認エビデンスを記載" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1971C2;strokeWidth=2;fontSize=11;fontColor=#232F3E;" vertex="1" parent="col_dev">
+          <mxGeometry x="20" y="168" width="235" height="76" as="geometry" />
+        </mxCell>
+
+        <mxCell id="col_gl" value="② GitLab 自動検証・統制ゲート" style="swimlane;startSize=36;rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF4E6;strokeColor=#D9480F;strokeWidth=2;fontSize=13;fontStyle=1;fontColor=#C8511B;" vertex="1" parent="1">
+          <mxGeometry x="330" y="64" width="300" height="466" as="geometry" />
+        </mxCell>
+        <mxCell id="s2" value="&lt;b&gt;Push Rules &amp; Secret 検証&lt;/b&gt;&lt;br&gt;・ブランチ名正規表現チェック&lt;br&gt;・秘密鍵 / 認証情報の Push 即時拒否" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#D9480F;strokeWidth=2;fontSize=11;fontColor=#232F3E;" vertex="1" parent="col_gl">
+          <mxGeometry x="25" y="56" width="250" height="76" as="geometry" />
+        </mxCell>
+        <mxCell id="s4" value="&lt;b&gt;MR 承認ルール強制&lt;/b&gt;&lt;br&gt;・作成者 / コミッターの自己承認を禁止&lt;br&gt;・必須承認数 + CODEOWNERS を要求" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#D9480F;strokeWidth=2;fontSize=11;fontColor=#232F3E;" vertex="1" parent="col_gl">
+          <mxGeometry x="25" y="168" width="250" height="76" as="geometry" />
+        </mxCell>
+        <mxCell id="s5_reset" value="&lt;b&gt;【改ざん防止ガード】&lt;/b&gt;&lt;br&gt;承認後に追加コミットが Push された場合&lt;br&gt;&lt;font color=&quot;#C92A2A&quot;&gt;&lt;b&gt;すべての承認を自動リセット&lt;/b&gt;&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF5F5;strokeColor=#E03131;strokeWidth=2;dashed=1;fontSize=11;fontColor=#232F3E;" vertex="1" parent="col_gl">
+          <mxGeometry x="25" y="282" width="250" height="72" as="geometry" />
+        </mxCell>
+
+        <mxCell id="col_rev" value="③ 承認者 (Maintainer / CODEOWNERS)" style="swimlane;startSize=36;rounded=1;whiteSpace=wrap;html=1;fillColor=#EBFBEE;strokeColor=#2B8A3E;strokeWidth=2;fontSize=13;fontStyle=1;fontColor=#1B6E2D;" vertex="1" parent="1">
+          <mxGeometry x="655" y="64" width="295" height="466" as="geometry" />
+        </mxCell>
+        <mxCell id="s5" value="&lt;b&gt;3. 差分精査・レビュー・Approve&lt;/b&gt;&lt;br&gt;・差分確認 / 指摘スレッド解決確認&lt;br&gt;・責任者が Approve ボタンを実行" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#2B8A3E;strokeWidth=2;fontSize=11;fontColor=#232F3E;" vertex="1" parent="col_rev">
+          <mxGeometry x="22" y="168" width="250" height="76" as="geometry" />
+        </mxCell>
+        <mxCell id="s6" value="&lt;b&gt;4. Maintainer が Merge 実行&lt;/b&gt;&lt;br&gt;・全承認ルール充足後にのみ活性化&lt;br&gt;・承認者ID・日時・履歴をDB/監査記録" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#2B8A3E;strokeWidth=2;fontSize=11;fontColor=#232F3E;" vertex="1" parent="col_rev">
+          <mxGeometry x="22" y="362" width="250" height="76" as="geometry" />
+        </mxCell>
+
+        <mxCell id="col_ssot" value="④ 正本ブランチ &amp; 保護タグ (SSOT)" style="swimlane;startSize=36;rounded=1;whiteSpace=wrap;html=1;fillColor=#F3F0FF;strokeColor=#6741D9;strokeWidth=2;fontSize=13;fontStyle=1;fontColor=#5F3DC4;" vertex="1" parent="1">
+          <mxGeometry x="975" y="64" width="275" height="466" as="geometry" />
+        </mxCell>
+        <mxCell id="s7" value="&lt;b&gt;保護ブランチ: main (SSOT)&lt;/b&gt;&lt;br&gt;・直接 Push 禁止 (No one)&lt;br&gt;・Force Push / 削除 完全禁止&lt;br&gt;・MR 承認証跡と1対1で紐付く正本" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#6741D9;strokeWidth=2;fontSize=11;fontColor=#232F3E;" vertex="1" parent="col_ssot">
+          <mxGeometry x="18" y="232" width="240" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="s8" value="&lt;b&gt;5. 保護タグ (v1.0.0) &amp; Release&lt;/b&gt;&lt;br&gt;・Maintainer のみタグ作成可&lt;br&gt;・上書き/削除不可の納品・承認版固定" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EDE9FE;strokeColor=#5F3DC4;strokeWidth=2;fontSize=11;fontColor=#232F3E;" vertex="1" parent="col_ssot">
+          <mxGeometry x="18" y="362" width="240" height="76" as="geometry" />
+        </mxCell>
+
+        <!-- Edges -->
+        <mxCell id="e1" value="git push" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#1971C2;strokeWidth=2;endArrow=block;endFill=1;fontSize=10;fontStyle=1;fontColor=#1864AB;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="s1" target="s2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" value="検証OK" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#D9480F;strokeWidth=2;endArrow=block;endFill=1;fontSize=10;fontColor=#C8511B;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="s2" target="s3">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="480" y="214" />
+              <mxPoint x="168" y="214" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e3" value="MR作成" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#1971C2;strokeWidth=2;endArrow=block;endFill=1;fontSize=10;fontStyle=1;fontColor=#1864AB;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="s3" target="s4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" value="レビュー依頼" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#D9480F;strokeWidth=2;endArrow=block;endFill=1;fontSize=10;fontStyle=1;fontColor=#C8511B;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="s4" target="s5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4_reset" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#E03131;strokeWidth=1.5;dashed=1;endArrow=block;endFill=1;" edge="1" parent="1" source="s5_reset" target="s4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e5" value="承認完了" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#2B8A3E;strokeWidth=2;endArrow=block;endFill=1;fontSize=10;fontStyle=1;fontColor=#1B6E2D;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="s5" target="s6">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e6" value="統合反映" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#6741D9;strokeWidth=2.5;endArrow=block;endFill=1;fontSize=10;fontStyle=1;fontColor=#5F3DC4;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.3;entryX=0;entryY=0.5;" edge="1" parent="1" source="s6" target="s7">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="952" y="448" />
+              <mxPoint x="952" y="341" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e7" value="版固定" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#5F3DC4;strokeWidth=2;endArrow=block;endFill=1;fontSize=10;fontStyle=1;fontColor=#5F3DC4;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="s7" target="s8">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
