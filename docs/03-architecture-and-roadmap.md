@@ -96,6 +96,6 @@ Linuxパッケージ版（通称 **Omnibus GitLab**）をEC2にインストー�
   - 既存のドメイン（お名前.com）のサブドメイン（例：`gitlab.yourdomain.com`）に対し、AWS ACMで無料のSSL証明書を発行します。
   - お名前.com側のDNSレコードに **ACM検証用CNAME（1件）** と **ALB向けCNAME（1件）** を登録するだけで、Route 53の追加料金なし・既存ドメインへの影響ゼロで完全なHTTPS構成（TLS 1.3 + HTTP→HTTPS 301リダイレクト）を実現します。
 - **時間あたりコスト目安（全リソース稼働時）**:
-  - `04`（ネットワーク・KMS基盤のみ：NAT GW 1台 + KMS 1キー）: 約 **$0.065/時間**（約10円/時間）
-  - `05` まで（+ EC2 `t3.large` + RDS `db.t4g.medium` + ElastiCache `cache.t4g.micro` + ALB）: 約 **$0.28〜$0.35/時間**（約45〜55円/時間）
+  - ネットワーク・KMS基盤のみ先行検証時（NAT GW 1台 + KMS 1キー）: 約 **$0.065/時間**（約10円/時間）
+  - [04-aws-lab-deploy.md](04-aws-lab-deploy.md) 全体稼働時（+ EC2 `t3.large` + RDS `db.t4g.medium` + ElastiCache `cache.t4g.micro` + ALB）: 約 **$0.28〜$0.35/時間**（約45〜55円/時間）
   - 検証終了後は必ず `terraform destroy` を実行し、意図しない継続課金を防ぎます。

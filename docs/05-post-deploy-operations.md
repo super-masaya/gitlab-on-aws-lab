@@ -1,6 +1,6 @@
-# 06. デプロイ後の初期設定・基本運用ガイド（Day-1 / Day-2 オペレーション）
+# 05. デプロイ後の初期設定・基本運用ガイド（Day-1 / Day-2 オペレーション）
 
-[05-gitlab-deploy.md](05-gitlab-deploy.md) で GitLab を AWS 上に構築した後に実施すべき **「初期セキュリティ設定」「SSL/TLS暗号化」「メール送信（SES）」「Container Registry」「SSO連携」「バックアップ＆リストア」「アップグレード」「監視・ガバナンス」** を網羅した実践ガイドです。
+[04-aws-lab-deploy.md](04-aws-lab-deploy.md) で GitLab を AWS 上に構築した後に実施すべき **「初期セキュリティ設定」「SSL/TLS暗号化」「メール送信（SES）」「Container Registry」「SSO連携」「バックアップ＆リストア」「アップグレード」「監視・ガバナンス」** を網羅した実践ガイドです。
 
 ---
 
@@ -63,7 +63,7 @@ GitLab の HTTPS 化には **3つの代表パターン** があります。本�
 ### パターン①: ALB + AWS ACM（本構成の仕組み）
 
 - ALB の HTTPS (443) リスナーに ACM 証明書を紐づけ（TLS 1.3 ポリシー `ELBSecurityPolicy-TLS13-1-2-2021-06`）、HTTP (80) は 301 リダイレクトします。
-- EC2 側の `/etc/gitlab/gitlab.rb` では以下のように設定します（`05` の Terraform User Data で設定済み）：
+- EC2 側の `/etc/gitlab/gitlab.rb` では以下のように設定します（`04` の Terraform User Data で設定済み）：
   ```ruby
   external_url 'https://gitlab.yourdomain.com'
   nginx['listen_port'] = 80

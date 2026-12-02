@@ -1,7 +1,7 @@
 # 09. 大規模運用保守・セキュリティ強化・移行設計ガイド（Self-Managed on AWS）
 
 本ドキュメントでは、AWS 上の **Self-Managed GitLab**（特に 3,000ユーザー規模以上の HA 構成および閉域エンタープライズ環境）を長期にわたり安全・安定的に維持するための **「運用保守設計」「セキュリティ強化（Hardening）」「移行方式」** を解説します。  
-基本の単一ノード運用手順（[06-post-deploy-operations.md](06-post-deploy-operations.md)）から一歩踏み込み、大規模構成特有の課題と解決策を整理しています。
+基本の単一ノード運用手順（[05-post-deploy-operations.md](05-post-deploy-operations.md)）から一歩踏み込み、大規模構成特有の課題と解決策を整理しています。
 
 ---
 
@@ -217,3 +217,30 @@ GitLab 公式の *Security hardening recommendations* のうち、後から変�
 | **② Project File Export / Import** | 別 GitLab（ネットワーク非接続の隔離環境） | プロジェクト単体の Git、Issue、MR、Wiki 等（`.tar.gz` ファイル） | 移行元と新環境の間で直接 HTTPS 通信ができない閉域環境向け。小〜中規模（数十プロジェクト程度）の段階移行に適する。 |
 | **③ Repository Mirroring（リポジトリミラーリング）** | 任意の Git サーバ（GitHub / Bitbucket / 旧Git等） | **Git リポジトリ（コミット履歴・ブランチ・タグ）のみ**（※Issue/MRは対象外） | **`Premium` 以上で Pull ミラーリング（新GitLab側から旧Gitを定期自動同期）** が利用可（Pushミラーは `Free`+）。切り替え日（カットオーバー）まで旧環境と新環境を自動同期し続け、ダウンタイムを最小化したい場合に最適。 |
 | **④ Congregate（GitLab 公式移行自動化ツール）** | 大規模 GitLab / GitHub Enterprise / Bitbucket Server 等 | ユーザー紐付けマッピング、グループ、大量プロジェクト、権限、変数等のバッチ移行 | 数百〜数千リポジトリ規模の大規模マイグレーションで GitLab Professional Services も使用する OSS Python ツール。ステージング環境でのリハーサル実行や失敗プロジェクトの再試行制御に強みがある。 |
+
+---
+
+## 7. 本番稼働・移行前 最終チェックリスト
+
+本番環境（AWS 3k RA / 閉域エンタープライズ構成）のカットオーバー直前に、構築・方式・運用保守の全観点が揃っているかを確認する最終ゲートです。
+
+### インフラ・高可用性（構成設計：[08](08-architecture-sizing-and-ansible-get.md)）
+- [ ] 全データ層（メイン RDS、Praefect RDS、ElastiCache 非Cluster、Gitaly Cluster ×3）が **Multi-AZ 冗長構成** になっていること
+- [ ] Gitaly データ領域が EFS/NFS ではなく **暗号化 EBS `gp3`（複製係数 3 ＝ 3倍容量見込み）** で構成されていること
+- [ ] Amazon RDS が Aurora ではなく **標準 Amazon RDS for PostgreSQL** であること
+- [ ] Ansible + GET の `vars.yml` およびインベントリがバージョン管理され、機密値が **Ansible Vault** で暗号化されていること
+- [ ] 閉域環境向けのオフライン資材（対象バージョンの `.rpm`/`.deb`・旧バージョン復元用含む）が社内 S3 / リポジトリに保全されていること
+
+### セキュリティ・ガバナンス（方式設計：[07](07-system-method-and-governance.md)）
+- [ ] 公開サインアップ（Sign-up）が無効化され、可視性レベルが **`Private` 強制** になっていること
+- [ ] AD / LDAPS 認証（`user_filter` による SG 限定・`ldap_block` 同期）および **Admin Mode** が有効であること
+- [ ] 保護ブランチ（直接 Push / Force Push 禁止）、Push Rules、MR 必須承認（自己承認禁止・再 Push 承認リセット）、保護タグが全社テンプレート／上位グループで適用されていること
+- [ ] Outbound Requests のローカルネットワーク宛て SSRF ブロック、EC2 IMDSv2 強制、アクセストークン最大有効期限強制が有効であること
+- [ ] 外部連携用トークンに個人 PAT ではなく **最小権限（`Reporter` / `read_api`, `read_repository`）の Project / Group Access Token** が使われていること
+
+### 運用保守・BCP（運用保守設計：[09](09-enterprise-operations-and-migration.md)）
+- [ ] **`gitlab-secrets.json`** と設定ファイルが本体ストレージとは独立して暗号化・世代保管されていること
+- [ ] RDS・Gitaly EBS の AWS Backup 計画と **Vault Lock（WORM 改ざん防止）**、および S3 バージョニング／Object Lock が有効であること
+- [ ] ステージング環境で **バックアップからの実リストア訓練** を最低1回完了し、RPO / RTO を実測済みであること
+- [ ] CloudWatch Alarms（死活・リソース・Multi-AZ イベント）と Prometheus / Grafana、および `audit_json.log` の外部ログ転送が稼働していること
+- [ ] 棚卸用 REST API バッチ、定期 Rake タスク、四半期ごとの Upgrade Path 更新計画、および証明書更新手順が運用手順書化されていること
