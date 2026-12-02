@@ -1,6 +1,6 @@
-# Phase 3b: Git の基本概念と実践操作ガイド（GitLab on AWS 連携編）
+# 02. Git の基本概念と実践操作ガイド（GitLab on AWS 連携編）
 
-Phase 4（GitLab Runner & CI/CD）へ進む前に、**Git の仕組みと日常操作** をしっかり押さえておきましょう。  
+AWS 上の GitLab 構築・運用へ進む前に、**Git の仕組みと日常操作** をしっかり押さえておきましょう。  
 Git の内部構造を理解すると、**「なぜ Gitaly や S3 (LFS) が必要なのか」「なぜ Protected Branches や MR があるのか」** という AWS インフラ設計の意図まで一本の線で繋がります。
 
 ---
@@ -257,4 +257,4 @@ cat memo.txt    # <<<<<<< HEAD 等のマーカーを確認
 
 ---
 
-▶ 次のステップ: Phase 4（GitLab Runner の別EC2分離構築 & `.gitlab-ci.yml` による CI/CD 実践）
+▶ 次のステップ: [03-architecture-and-roadmap.md](03-architecture-and-roadmap.md)（GitLab 内部構造と AWS ベストプラクティス設計ガイド）へ進む

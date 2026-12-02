@@ -1,12 +1,12 @@
-# Phase 1: ネットワーク & セキュリティ基盤の設計と確認
+# 04. ネットワーク & セキュリティ基盤の設計と確認（Terraform）
 
-Phase 1 では、GitLab本体やRDSを載せる土台となる **VPC・暗号化（KMS）・セキュリティグループ・IAMロール** を Terraform で構築します。
+このステップでは、GitLab本体やRDSを載せる土台となる **VPC・暗号化（KMS）・セキュリティグループ・IAMロール** を Terraform で構築します。
 
 ---
 
 ## 1. 構築されるAWSリソースと設計ポイント
 
-![Phase 1: ネットワーク & セキュリティ基盤構成図](images/phase1-network-security.png)
+![ネットワーク & セキュリティ基盤構成図](images/phase1-network-security.png)
 
 > [!TIP]
 > 編集可能な **draw.io ソースファイル**（AWS公式アイコン `mxgraph.aws4` 使用）: [`docs/diagrams/phase1-network-security.drawio`](diagrams/phase1-network-security.drawio)
@@ -27,7 +27,7 @@ Phase 1 では、GitLab本体やRDSを載せる土台となる **VPC・暗号化
    - アウトバウンドも無制限（`0.0.0.0/0` 全許可）にせず、HTTPS/HTTP・VPC DNS(53)・Amazon Time Sync(123)・DB/Cache ポートのみに絞っています。
    - **実務ポイント**: Private Subnet の Runner が Public ALB へアクセスする際は NAT Gateway の EIP 経由になるため、ALB SG には「自分の許可IP」に加えて「NAT Gateway の EIP」も自動で許可する設計にしています。
 6. **KMS 暗号化 + 自動鍵ローテーション + VPC Flow Logs**
-   - カスタマー管理の KMS キー（自動ローテーション有効）を作成し、CloudWatch Logs（VPC Flow Logs）や Phase 2 の EBS / RDS / S3 / Secrets Manager で横断的に利用します。
+   - カスタマー管理の KMS キー（自動ローテーション有効）を作成し、CloudWatch Logs（VPC Flow Logs）や次のステップ（`05`）の EBS / RDS / S3 / Secrets Manager で横断的に利用します。
 
 ---
 
@@ -56,9 +56,9 @@ curl -s https://checkip.amazonaws.com
 ## 3. 実行手順（AWSへデプロイして確認する場合）
 
 > [!IMPORTANT]
-> 現在 `terraform/` ディレクトリには **Phase 2（ACM・RDS・ElastiCache・S3・ALB・GitLab EC2）まで統合済み** です。  
-> - **Phase 2 まで一括でデプロイする場合（推奨）**: [02-phase2-gitlab-deploy.md](02-phase2-gitlab-deploy.md) の手順（Step 1: ACM検証 → Step 2: 全体apply）に従って実行してください。
-> - **Phase 1（VPC・KMS・SG・IAM）のみを単体で先行デプロイして確認したい場合**: 以下の通り `-target` オプションを指定して実行できます。
+> 現在 `terraform/` ディレクトリには **GitLab本体デプロイ（`05`: ACM・RDS・ElastiCache・S3・ALB・GitLab EC2）まで統合済み** です。  
+> - **GitLab本体まで一括でデプロイする場合（推奨）**: [05-gitlab-deploy.md](05-gitlab-deploy.md) の手順（Step 1: ACM検証 → Step 2: 全体apply）に従って実行してください。
+> - **ネットワーク・セキュリティ基盤（VPC・KMS・SG・IAM）のみを単体で先行デプロイして確認したい場合**: 以下の通り `-target` オプションを指定して実行できます。
 
 ```bash
 cd terraform
@@ -66,10 +66,10 @@ cd terraform
 # 1. プロバイダとモジュールの初期化
 terraform init
 
-# 2. Phase 1 基盤のみの作成プラン確認
+# 2. ネットワーク・セキュリティ基盤のみの作成プラン確認
 terraform plan -target=module.kms -target=module.network -target=module.security
 
-# 3. Phase 1 基盤のみをデプロイ（NAT Gateway等で約10円/時間の課金が開始されます）
+# 3. ネットワーク・セキュリティ基盤のみをデプロイ（NAT Gateway等で約10円/時間の課金が開始されます）
 terraform apply -target=module.kms -target=module.network -target=module.security
 ```
 

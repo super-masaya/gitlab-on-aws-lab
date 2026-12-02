@@ -1,4 +1,4 @@
-# Phase 4: エンタープライズ方式設計・ガバナンス実装ガイド（Self-Managed on AWS）
+# 07. エンタープライズ方式設計・ガバナンス実装ガイド（Self-Managed on AWS）
 
 本ドキュメントでは、AWS 上の **Self-Managed GitLab** を全社・複数部門の設計書・ソースコード統合管理基盤（SSOT：Single Source of Truth）として導入する際の **「システム方式設計」** を解説します。  
 各検討テーマの「確認ポイント」を、**GitLab のどの機能・設定・プラン（Free / Premium / Ultimate）および AWS サービス連携でどう実現するか** という実践的な観点で整理しています。
@@ -263,7 +263,7 @@ Word や Excel などのバイナリ設計書はテキストのように行単�
 | **③ Exact Code Search**（完全一致コード検索） | `Premium` 以上 | **Zoekt**（高速トライグラムインデックス検索エンジン） | 正規表現や大文字小文字を区別した超高速なソースコード検索に特化（Advanced Search と併用または単独構成）。 | Zoekt インデックス保持用のメモリ・高速 SSD（EBS gp3）を備えたノードまたはコンテナ領域のサイジングが必要（※Omnibus 単体よりも Cloud Native / 専用ノード構成向け）。 |
 
 > [!TIP]
-> **選定指針**: 数百〜数千ユーザー規模で「部門や全社をまたいで過去の設計書（Markdown）・ソースコードをキーワード串刺し検索したい」要件がある場合は **`Premium` ＋ Amazon OpenSearch Service（Advanced Search）** を構成設計（Phase 5）に組み込みます。なお、LFS 管理下のバイナリ（`.xlsx`/`.docx`）の中身自体は OpenSearch でも直接インデックスされない点に注意してください。
+> **選定指針**: 数百〜数千ユーザー規模で「部門や全社をまたいで過去の設計書（Markdown）・ソースコードをキーワード串刺し検索したい」要件がある場合は **`Premium` ＋ Amazon OpenSearch Service（Advanced Search）** を構成設計（[08-architecture-sizing-and-ansible-get.md](08-architecture-sizing-and-ansible-get.md)）に組み込みます。なお、LFS 管理下のバイナリ（`.xlsx`/`.docx`）の中身自体は OpenSearch でも直接インデックスされない点に注意してください。
 
 ### 4.2 非準拠チェック（Compliance Center と API 補完の切り分け）
 
@@ -289,7 +289,7 @@ Word や Excel などのバイナリ設計書はテキストのように行単�
 - **GitLab Workflow for VS Code 拡張機能（全プラン）**:
   - VS Code 上で Issue 確認、ブランチ切替、MR 作成、レビューコメントへの返信、パイプライン結果確認まで完結できる公式拡張機能です。
   - **閉域 AWS 環境での注意点**: インターネット上の VS Code Marketplace に直接接続できない開発端末・VDI 環境では、管理者が `.vsix` 拡張機能パッケージを取得して社内ファイルサーバ／パッケージリポジトリで配布します。また Self-Managed GitLab の URL（`gitlab.instanceUrl`）と社内 CA 証明書（独自プライベート CA 利用時は `NODE_EXTRA_CA_CERTS` 環境変数）を端末側へ設定し、Personal Access Token（`api`, `read_repository`, `write_repository`）または OAuth で接続します。
-- **CI/CD の位置づけ**: 初期フェーズ（成果物・設計書管理中心）では CI/CD を必須とせず、段階的拡張（Stage 2 以降）として文書 Lint、Secret Detection、ビルド自動化へ広げる設計にすると導入ハードルを抑えられます（Runner の分離構築は Phase 7 で詳述）。
+- **CI/CD の位置づけ**: 初期フェーズ（成果物・設計書管理中心）では CI/CD を必須とせず、段階的拡張（Stage 2 以降）として文書 Lint、Secret Detection、ビルド自動化へ広げる設計にすると導入ハードルを抑えられます（Runner の分離構築は `10` で詳述予定）。
 
 ---
 
@@ -349,5 +349,5 @@ gitlab_rails['ldap_servers'] = {
 | :--- | :--- | :--- |
 | **① サブスクリプション同期（Cloud Licensing）** | `customers.gitlab.com`（HTTPS / TCP 443）へ毎日深夜に利用ユーザー数・ライセンス状態を自動同期 | ・社内プロキシ経由で `customers.gitlab.com` のみホワイトリスト許可できれば自動更新で運用負荷が最小。<br>・**完全閉域（外向き一切不可）の場合**: GitLab 営業／サポートへ申請して **Offline Cloud License（またはレガシー `.gitlab-license` ファイル）** を発行してもらい、月次または更新時に利用統計ファイルを手動エクスポートして提出する。 |
 | **② GitLab Duo（AI コード補完・チャット）** | `cloud.gitlab.com` / AI Gateway（HTTPS / TCP 443）へリアルタイム通信（※Self-Hosted Models 構成を除く） | クラウド版 GitLab Duo を使う場合はプロキシ経由での HTTPS 許可が必須。完全閉域で外部送信不可の場合は、**GitLab Duo Self-Hosted（`Ultimate` + Duo Enterprise ＋ Amazon Bedrock 閉域 VPC Endpoint 等）** を検討するか、Duo 機能を無効化する。 |
-| **③ パッケージ取得・脆弱性DB更新** | `packages.gitlab.com`、OS標準リポジトリ、コンテナレジストリ等 | プロキシ許可、または社内 S3 バケット／Nexus／Artifactory 等への事前持ち込み（詳細は Phase 5 の閉域 GET 構築で解説）。 |
+| **③ パッケージ取得・脆弱性DB更新** | `packages.gitlab.com`、OS標準リポジトリ、コンテナレジストリ等 | プロキシ許可、または社内 S3 バケット／Nexus／Artifactory 等への事前持ち込み（詳細は [08-architecture-sizing-and-ansible-get.md](08-architecture-sizing-and-ansible-get.md) の閉域 GET 構築で解説）。 |
 | **④ 社内ナレッジ検索基盤・外部ドキュメントAI連携用トークン** | 社内閉域内の連携システム → GitLab API / Git HTTPS（内向き通信） | **個人アカウントの PAT（Personal Access Token）は絶対に使わない**（異動・退職時の `ldap_block` で連携が突然停止するため）。<br>必ず対象範囲に絞った **Project Access Token または Group Access Token**（`Premium` 以上、※`Free` でも Project Access Token は Self-Managed で利用可）を発行し、以下を徹底する：<br>・ロール：**`Reporter`**（読み取り専用）<br>・スコープ：**`read_api`, `read_repository` のみ**（書き込み権限を一切与えない）<br>・有効期限：最長1年以内（Secrets Manager 等でローテーション管理） |
