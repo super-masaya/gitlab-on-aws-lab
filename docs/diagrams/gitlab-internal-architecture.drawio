@@ -1,235 +1,231 @@
-<mxfile host="app.diagrams.net" modified="2026-11-25T09:52:00.000Z" agent="Antigravity" version="24.7.17" type="device">
-  <diagram id="gitlab-internal-arch" name="GitLab Internal Architecture on AWS">
-    <mxGraphModel dx="1560" dy="960" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1540" pageHeight="920" math="0" shadow="0">
+<mxfile host="app.diagrams.net" modified="2026-12-02T15:52:00.000Z" agent="Antigravity" version="24.7.17" type="device">
+  <diagram id="gitlab-internal-arch" name="GitLab Internal Architecture (Web 3-Tier)">
+    <mxGraphModel dx="1480" dy="820" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1480" pageHeight="800" background="#FFFFFF" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
 
-        <!-- Title -->
-        <mxCell id="title" value="1. GitLab 内部アーキテクチャと AWS マネージドサービス分離構成（Omnibus GitLab on AWS）" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=18;fontStyle=1;fontColor=#232F3E;" vertex="1" parent="1">
-          <mxGeometry x="30" y="14" width="900" height="32" as="geometry" />
+        <!-- Title & Subtitle -->
+        <mxCell id="title" value="GitLab 内部アーキテクチャと AWS マネージドサービス分離構成（Web 三層構造）" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=18;fontStyle=1;fontColor=#232F3E;" vertex="1" parent="1">
+          <mxGeometry x="28" y="14" width="960" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="subtitle" value="左から右へ「第1層 Web層（受付・振分）→ 第2層 AP層（処理本体）→ 第3層 DB・データ層（AWSマネージド永続化）」の役割分離" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=12;fontColor=#495057;" vertex="1" parent="1">
+          <mxGeometry x="28" y="44" width="980" height="22" as="geometry" />
         </mxCell>
 
-        <!-- External Clients (Left) -->
-        <mxCell id="user" value="開発者 / 管理者&#xa;(Browser / Git HTTPS)&#xa;Allowed IP /32" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#232F3E;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=11;fontStyle=0;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.users;" vertex="1" parent="1">
-          <mxGeometry x="38" y="210" width="58" height="58" as="geometry" />
+        <!-- Client (Far Left) -->
+        <mxCell id="client" value="開発者 / 管理者&lt;br&gt;Browser / Git HTTPS&lt;br&gt;(Allowed IP /32)" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#232F3E;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=11;fontStyle=1;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.users;" vertex="1" parent="1">
+          <mxGeometry x="38" y="152" width="58" height="58" as="geometry" />
         </mxCell>
 
-        <!-- AWS Cloud -->
-        <mxCell id="aws_cloud" value="AWS Cloud — Region: ap-northeast-1 (Tokyo)" style="sketch=0;outlineConnect=0;gradientColor=none;html=1;whiteSpace=wrap;fontSize=13;fontStyle=1;container=1;pointerEvents=0;collapsible=0;recursiveResize=0;shape=mxgraph.aws4.group;grIcon=mxgraph.aws4.group_aws_cloud_alt;strokeColor=#232F3E;fillColor=none;verticalAlign=top;align=left;spacingLeft=30;fontColor=#232F3E;dashed=0;" vertex="1" parent="1">
-          <mxGeometry x="150" y="55" width="1360" height="835" as="geometry" />
+        <!-- ==================== TIER 1: WEB LAYER ==================== -->
+        <mxCell id="tier_web" value="① Web 層（受付・TLS終端・リバースプロキシ）" style="rounded=1;arcSize=3;whiteSpace=wrap;html=1;fillColor=#F2F6E8;strokeColor=#2B8A3E;strokeWidth=2;verticalAlign=top;fontSize=13;fontStyle=1;fontColor=#1B6E2D;spacingTop=6;" vertex="1" parent="1">
+          <mxGeometry x="180" y="78" width="295" height="695" as="geometry" />
         </mxCell>
 
-        <!-- VPC -->
-        <mxCell id="vpc" value="AWS VPC (10.0.0.0/16)" style="sketch=0;outlineConnect=0;gradientColor=none;html=1;whiteSpace=wrap;fontSize=12;fontStyle=1;container=1;pointerEvents=0;collapsible=0;recursiveResize=0;shape=mxgraph.aws4.group;grIcon=mxgraph.aws4.group_vpc2;strokeColor=#8C4FFF;fillColor=#FAF8FF;verticalAlign=top;align=left;spacingLeft=30;fontColor=#8C4FFF;dashed=0;" vertex="1" parent="aws_cloud">
-          <mxGeometry x="25" y="42" width="1065" height="770" as="geometry" />
+        <!-- Public Subnet: ALB -->
+        <mxCell id="alb_card" value="Public Subnet" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#7AA116;strokeWidth=1.5;verticalAlign=top;align=left;spacingLeft=10;fontSize=10;fontStyle=1;fontColor=#248814;" vertex="1" parent="tier_web">
+          <mxGeometry x="20" y="42" width="255" height="145" as="geometry" />
+        </mxCell>
+        <mxCell id="alb" value="Application Load Balancer&lt;br&gt;HTTPS 443 終端 (ACM / TLS 1.3)&lt;br&gt;→ 内部 HTTP 80 転送" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#8C4FFF;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=10;fontStyle=1;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.application_load_balancer;" vertex="1" parent="alb_card">
+          <mxGeometry x="100" y="28" width="54" height="54" as="geometry" />
         </mxCell>
 
-        <!-- Public Subnet -->
-        <mxCell id="pub_subnet" value="Public Subnet&#xa;(10.0.0.0/24)" style="sketch=0;outlineConnect=0;gradientColor=none;html=1;whiteSpace=wrap;fontSize=11;fontStyle=1;container=1;pointerEvents=0;collapsible=0;recursiveResize=0;shape=mxgraph.aws4.group;grIcon=mxgraph.aws4.group_public_subnet;strokeColor=#7AA116;fillColor=#F2F6E8;verticalAlign=top;align=left;spacingLeft=30;fontColor=#248814;dashed=0;" vertex="1" parent="vpc">
-          <mxGeometry x="20" y="48" width="165" height="295" as="geometry" />
+        <!-- EC2 Web Entry (NGINX + Workhorse) -->
+        <mxCell id="web_ec2_card" value="EC2 内の Web 入口プロセス（Omnibus同梱）" style="rounded=1;arcSize=5;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#ED7100;strokeWidth=1.5;dashed=1;verticalAlign=top;align=left;spacingLeft=10;fontSize=10;fontStyle=1;fontColor=#C8511B;" vertex="1" parent="tier_web">
+          <mxGeometry x="20" y="212" width="255" height="275" as="geometry" />
         </mxCell>
-
-        <mxCell id="alb" value="Application&#xa;Load Balancer&#xa;(HTTPS 443 終端&#xa;→ 内部HTTP 80)" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#8C4FFF;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=10;fontStyle=1;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.application_load_balancer;" vertex="1" parent="pub_subnet">
-          <mxGeometry x="55" y="102" width="56" height="56" as="geometry" />
+        <mxCell id="nginx" value="&lt;b&gt;NGINX&lt;/b&gt;（リバースプロキシ）&lt;br&gt;ALB からの内部 HTTP 80 を受信" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E7F5FF;strokeColor=#1971C2;strokeWidth=2;fontSize=11;fontColor=#232F3E;" vertex="1" parent="web_ec2_card">
+          <mxGeometry x="18" y="38" width="220" height="68" as="geometry" />
         </mxCell>
-
-        <!-- Runner Box (Separate EC2 in Private App Subnet) -->
-        <mxCell id="runner_subnet" value="Private App Subnet&#xa;(別EC2へ完全分離)" style="sketch=0;outlineConnect=0;gradientColor=none;html=1;whiteSpace=wrap;fontSize=11;fontStyle=1;container=1;pointerEvents=0;collapsible=0;recursiveResize=0;shape=mxgraph.aws4.group;grIcon=mxgraph.aws4.group_private_subnet;strokeColor=#00A4A6;fillColor=#E6F6F7;verticalAlign=top;align=left;spacingLeft=30;fontColor=#007DBC;dashed=0;" vertex="1" parent="vpc">
-          <mxGeometry x="20" y="385" width="165" height="225" as="geometry" />
+        <mxCell id="workhorse" value="&lt;b&gt;GitLab Workhorse (Go)&lt;/b&gt;&lt;br&gt;静的配信・Git HTTP・大容量I/O肩代わり&lt;br&gt;&lt;font color=&quot;#2B8A3E&quot;&gt;&lt;b&gt;★S3 Direct Upload の防波堤&lt;/b&gt;&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF4E6;strokeColor=#ED7100;strokeWidth=2;fontSize=11;fontColor=#232F3E;" vertex="1" parent="web_ec2_card">
+          <mxGeometry x="18" y="156" width="220" height="92" as="geometry" />
         </mxCell>
-
-        <mxCell id="runner_ec2" value="EC2: GitLab Runner&#xa;(CI/CD 実行基盤)&#xa;Docker Executor&#xa;インバウンド完全閉鎖" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#ED7100;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=10;fontStyle=0;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.ec2;" vertex="1" parent="runner_subnet">
-          <mxGeometry x="55" y="65" width="56" height="56" as="geometry" />
-        </mxCell>
-
-        <!-- Private App Subnet (Omnibus GitLab EC2) -->
-        <mxCell id="app_subnet" value="Private App Subnet (10.0.10.0/24) — SSH 22完全閉鎖 / SSM接続" style="sketch=0;outlineConnect=0;gradientColor=none;html=1;whiteSpace=wrap;fontSize=11;fontStyle=1;container=1;pointerEvents=0;collapsible=0;recursiveResize=0;shape=mxgraph.aws4.group;grIcon=mxgraph.aws4.group_private_subnet;strokeColor=#00A4A6;fillColor=#E6F6F7;verticalAlign=top;align=left;spacingLeft=30;fontColor=#007DBC;dashed=0;" vertex="1" parent="vpc">
-          <mxGeometry x="215" y="48" width="555" height="698" as="geometry" />
-        </mxCell>
-
-        <!-- EC2 Instance Contents Group -->
-        <mxCell id="ec2_group" value="EC2: Omnibus GitLab (t3.large / Ubuntu 24.04 / IMDSv2強制 / IAM Instance Profile)" style="sketch=0;outlineConnect=0;gradientColor=none;html=1;whiteSpace=wrap;fontSize=11;fontStyle=1;container=1;pointerEvents=0;collapsible=0;recursiveResize=0;shape=mxgraph.aws4.group;grIcon=mxgraph.aws4.group_ec2_instance_contents;strokeColor=#ED7100;fillColor=#FFF8F0;verticalAlign=top;align=left;spacingLeft=30;fontColor=#D86613;dashed=0;" vertex="1" parent="app_subnet">
-          <mxGeometry x="18" y="40" width="519" height="638" as="geometry" />
-        </mxCell>
-
-        <!-- 1. NGINX -->
-        <mxCell id="nginx" value="NGINX&#xa;(Reverse Proxy)&#xa;内部HTTP 80受信" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#527FFF;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=10;fontStyle=1;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.server_contents;" vertex="1" parent="ec2_group">
-          <mxGeometry x="38" y="88" width="52" height="52" as="geometry" />
-        </mxCell>
-
-        <!-- 2. GitLab Workhorse -->
-        <mxCell id="workhorse" value="GitLab Workhorse (Go)&#xa;静的配信 / Git HTTP&#xa;大容量S3 Direct Upload&#xa;(Puma負荷の防波堤)" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#ED7100;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=10;fontStyle=1;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.server_contents;" vertex="1" parent="ec2_group">
-          <mxGeometry x="185" y="88" width="52" height="52" as="geometry" />
-        </mxCell>
-
-        <!-- 3. Puma / GitLab Rails -->
-        <mxCell id="puma" value="Puma / GitLab Rails (Ruby)&#xa;Web UI・REST/GraphQL API&#xa;認証認可・ビジネスロジック&#xa;(ステートレス / 大規模時EKS化)" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#DD344C;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=10;fontStyle=1;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.server_contents;" vertex="1" parent="ec2_group">
-          <mxGeometry x="380" y="70" width="52" height="52" as="geometry" />
-        </mxCell>
-
-        <!-- 4. Sidekiq -->
-        <mxCell id="sidekiq" value="Sidekiq (Ruby)&#xa;非同期バックグラウンドジョブ&#xa;CI生成 / MRマージ / 通知 / Webhook&#xa;(Valkeyキューから取得・実行)" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#E7157B;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=10;fontStyle=1;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.server_contents;" vertex="1" parent="ec2_group">
-          <mxGeometry x="380" y="265" width="52" height="52" as="geometry" />
-        </mxCell>
-
-        <!-- 5. Gitaly -->
-        <mxCell id="gitaly" value="Gitaly (Go / gRPC)&#xa;Gitリポジトリ (.git) の&#xa;ディスクI/O一元管理&#xa;(大規模HA時はGitaly Cluster)" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#3F8624;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=10;fontStyle=1;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.server_contents;" vertex="1" parent="ec2_group">
-          <mxGeometry x="185" y="455" width="52" height="52" as="geometry" />
-        </mxCell>
-
-        <!-- EBS gp3 Volume attached to Gitaly -->
-        <mxCell id="ebs" value="Amazon EBS (gp3)&#xa;KMS暗号化&#xa;/var/opt/gitlab/git-data&#xa;※EFS(NFS)は公式非推奨!" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#3F8624;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=10;fontStyle=1;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.elastic_block_store;" vertex="1" parent="ec2_group">
-          <mxGeometry x="38" y="455" width="54" height="54" as="geometry" />
-        </mxCell>
-
-        <!-- Disabled bundled DB/Redis note -->
-        <mxCell id="disabled_note" value="※ 同梱 PostgreSQL / Redis は gitlab.rb で無効化済み&#xa;(postgresql['enable'] = false / redis['enable'] = false)&#xa;→ CPU・メモリ消費ゼロ。AWSマネージドサービスへ完全外出し" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#ED7100;dashed=1;fontSize=9;fontColor=#7A3B00;align=left;spacingLeft=8;" vertex="1" parent="ec2_group">
-          <mxGeometry x="15" y="575" width="488" height="48" as="geometry" />
-        </mxCell>
-
-        <!-- Private DB Subnet (Managed Data Tier inside VPC) -->
-        <mxCell id="db_subnet" value="Private DB Subnet (10.0.20.0/24)&#xa;★完全閉域（インターネット経路なし）" style="sketch=0;outlineConnect=0;gradientColor=none;html=1;whiteSpace=wrap;fontSize=11;fontStyle=1;container=1;pointerEvents=0;collapsible=0;recursiveResize=0;shape=mxgraph.aws4.group;grIcon=mxgraph.aws4.group_private_subnet;strokeColor=#007DBC;fillColor=#E8F4FA;verticalAlign=top;align=left;spacingLeft=30;fontColor=#007DBC;dashed=0;" vertex="1" parent="vpc">
-          <mxGeometry x="805" y="195" width="235" height="550" as="geometry" />
-        </mxCell>
-
-        <!-- RDS PostgreSQL 17 -->
-        <mxCell id="rds" value="Amazon RDS&#xa;for PostgreSQL 17&#xa;メタデータ (User/権限/Issue/MR)&#xa;TCP 5432 / SSL強制 / KMS暗号化&#xa;※Amazon Auroraは公式非対応" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#3B48CC;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=10;fontStyle=0;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.rds_postgresql_instance;" vertex="1" parent="db_subnet">
-          <mxGeometry x="88" y="88" width="58" height="58" as="geometry" />
-        </mxCell>
-
-        <!-- ElastiCache Valkey/Redis -->
-        <mxCell id="redis" value="Amazon ElastiCache&#xa;for Valkey 7.2 (Redis互換)&#xa;Session / Cache / Sidekiq Queue&#xa;TCP 6379 / TLS+AUTH / noeviction" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#3B48CC;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=10;fontStyle=0;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.elasticache_for_redis;" vertex="1" parent="db_subnet">
-          <mxGeometry x="88" y="315" width="58" height="58" as="geometry" />
-        </mxCell>
-
-        <!-- S3 Gateway Endpoint on VPC right edge -->
-        <mxCell id="s3_ep" value="S3 Gateway&#xa;Endpoint&#xa;(無料・NAT迂回)" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#8C4FFF;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=10;fontStyle=1;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.endpoints;" vertex="1" parent="aws_cloud">
-          <mxGeometry x="1064" y="102" width="52" height="52" as="geometry" />
-        </mxCell>
-
-        <!-- Managed Object Storage (Right outside VPC) -->
-        <mxCell id="s3_group" value="AWS マネージドストレージ" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FAFAFA;strokeColor=#3F8624;dashed=0;verticalAlign=top;fontSize=11;fontStyle=1;fontColor=#3F8624;" vertex="1" parent="aws_cloud">
-          <mxGeometry x="1145" y="42" width="195" height="310" as="geometry" />
-        </mxCell>
-
-        <mxCell id="s3" value="Amazon S3&#xa;(用途別5バケット)&#xa;・artifacts (CI成果物)&#xa;・lfs (大容量ファイル)&#xa;・uploads (添付画像等)&#xa;・packages (パッケージ)&#xa;・backups (バックアップ)&#xa;IAM Role接続 / SSE-KMS" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#3F8624;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=10;fontStyle=0;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.s3;" vertex="1" parent="s3_group">
-          <mxGeometry x="68" y="55" width="58" height="58" as="geometry" />
-        </mxCell>
-
-        <!-- Legend Box (Right bottom outside VPC) -->
-        <mxCell id="legend" value="主な通信フロー凡例&#xa;&#xa;━ 紫/橙: Web・Git HTTPリクエスト&#xa;━ 青: DB(5432) / Valkey(6379)&#xa;━ 緑: Gitリポジトリ(Gitaly) / S3通信&#xa;┅ 桃: 非同期ジョブ投入・実行&#xa;┅ 緑破線: Runnerからのポーリング" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#AAB7B8;fontSize=10;fontColor=#232F3E;align=left;verticalAlign=top;spacing=10;" vertex="1" parent="aws_cloud">
-          <mxGeometry x="1145" y="390" width="195" height="175" as="geometry" />
-        </mxCell>
-
-        <!-- ================= EDGES ================= -->
-        <!-- User -> ALB -->
-        <mxCell id="e_user_alb" value="HTTPS 443" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#232F3E;strokeWidth=2;fontSize=10;fontColor=#232F3E;" edge="1" parent="1" source="user" target="alb">
+        <mxCell id="e_nginx_wh" value="Unix Socket" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#ED7100;strokeWidth=2;endArrow=block;endFill=1;fontSize=9;fontStyle=1;fontColor=#C8511B;labelBackgroundColor=#FFFFFF;" edge="1" parent="web_ec2_card" source="nginx" target="workhorse">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
 
-        <!-- Runner -> ALB (Polling) -->
-        <mxCell id="e_runner_alb" value="HTTPS ポーリング&#xa;(NAT GW経由)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#7AA116;strokeWidth=1.8;dashed=1;fontSize=9;fontColor=#248814;" edge="1" parent="vpc" source="runner_ec2" target="alb">
+        <!-- Runner (Separate EC2) -->
+        <mxCell id="runner_card" value="別 EC2 分離（Private App Subnet）" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#00A4A6;strokeWidth=1.5;verticalAlign=top;align=left;spacingLeft=10;fontSize=10;fontStyle=1;fontColor=#007DBC;" vertex="1" parent="tier_web">
+          <mxGeometry x="20" y="515" width="255" height="158" as="geometry" />
+        </mxCell>
+        <mxCell id="runner" value="EC2: GitLab Runner (Docker)&lt;br&gt;CI/CD ジョブ実行基盤（本体と分離）&lt;br&gt;インバウンド閉鎖 / ALB へ HTTPS ポーリング" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#ED7100;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=10;fontStyle=1;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.ec2;" vertex="1" parent="runner_card">
+          <mxGeometry x="100" y="34" width="52" height="52" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== TIER 2: AP LAYER ==================== -->
+        <mxCell id="tier_ap" value="② AP 層（ビジネスロジック・非同期・Git処理）" style="rounded=1;arcSize=3;whiteSpace=wrap;html=1;fillColor=#FFF8F0;strokeColor=#ED7100;strokeWidth=2;verticalAlign=top;fontSize=13;fontStyle=1;fontColor=#C8511B;spacingTop=6;" vertex="1" parent="1">
+          <mxGeometry x="545" y="78" width="365" height="695" as="geometry" />
+        </mxCell>
+        <mxCell id="ap_sub_lbl" value="Private App Subnet — Omnibus GitLab EC2（IMDSv2強制 / IAM Role / SSH 22閉鎖）" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;fontSize=10;fontStyle=1;fontColor=#8C3B00;" vertex="1" parent="tier_ap">
+          <mxGeometry x="10" y="34" width="345" height="26" as="geometry" />
+        </mxCell>
+
+        <!-- Puma / Rails -->
+        <mxCell id="puma" value="&lt;b&gt;Puma / GitLab Rails (Ruby)&lt;/b&gt;&lt;br&gt;・Web UI・REST / GraphQL API 本体&lt;br&gt;・認証認可・MR / Issue ビジネスロジック&lt;br&gt;・ステートレス（大規模時は複数台へ水平拡張）" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#DD344C;strokeWidth=2.5;fontSize=11;fontColor=#232F3E;align=left;spacingLeft=14;" vertex="1" parent="tier_ap">
+          <mxGeometry x="25" y="78" width="315" height="122" as="geometry" />
+        </mxCell>
+
+        <!-- Sidekiq -->
+        <mxCell id="sidekiq" value="&lt;b&gt;Sidekiq (Ruby)&lt;/b&gt;&lt;br&gt;・非同期バックグラウンドジョブ実行エンジン&lt;br&gt;・MR マージ処理・CI 生成・メール通知・Webhook&lt;br&gt;・Valkey (Redis) キューからジョブを取得し処理" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#E7157B;strokeWidth=2.5;fontSize=11;fontColor=#232F3E;align=left;spacingLeft=14;" vertex="1" parent="tier_ap">
+          <mxGeometry x="25" y="242" width="315" height="122" as="geometry" />
+        </mxCell>
+
+        <!-- Gitaly -->
+        <mxCell id="gitaly" value="&lt;b&gt;Gitaly (Go / gRPC)&lt;/b&gt;&lt;br&gt;・Git リポジトリ（.git）へのディスク I/O 一元管理&lt;br&gt;・Git Clone / Push・MR 差分計算を高速処理&lt;br&gt;・※本番 HA 構成時は Praefect + Gitaly ×3 へ拡張" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#2B8A3E;strokeWidth=2.5;fontSize=11;fontColor=#232F3E;align=left;spacingLeft=14;" vertex="1" parent="tier_ap">
+          <mxGeometry x="25" y="420" width="315" height="122" as="geometry" />
+        </mxCell>
+
+        <!-- Disabled Note -->
+        <mxCell id="disabled_note" value="&lt;b&gt;★AWS ベストプラクティス：ステート分離&lt;/b&gt;&lt;br&gt;EC2 同梱の PostgreSQL / Redis は &lt;code&gt;gitlab.rb&lt;/code&gt; で無効化&lt;br&gt;（&lt;code&gt;postgresql['enable'] = false&lt;/code&gt; / &lt;code&gt;redis['enable'] = false&lt;/code&gt;）&lt;br&gt;→ すべての永続データを右側の &lt;b&gt;③ DB・データ層&lt;/b&gt; へ外出し" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#FFF9DB;strokeColor=#F08C00;strokeWidth=1.5;dashed=1;fontSize=10;fontColor=#232F3E;align=left;spacingLeft=12;" vertex="1" parent="tier_ap">
+          <mxGeometry x="25" y="576" width="315" height="96" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== TIER 3: DB / DATA LAYER ==================== -->
+        <mxCell id="tier_db" value="③ DB・データ層（AWS マネージドサービス・永続化）" style="rounded=1;arcSize=3;whiteSpace=wrap;html=1;fillColor=#E7F5FF;strokeColor=#1971C2;strokeWidth=2;verticalAlign=top;fontSize=13;fontStyle=1;fontColor=#1864AB;spacingTop=6;" vertex="1" parent="1">
+          <mxGeometry x="985" y="78" width="465" height="695" as="geometry" />
+        </mxCell>
+
+        <!-- Private DB Subnet Box (RDS + ElastiCache) -->
+        <mxCell id="db_subnet" value="Private DB Subnet ★完全閉域（インターネット経路なし）" style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#007DBC;strokeWidth=1.5;verticalAlign=top;align=left;spacingLeft=12;fontSize=10;fontStyle=1;fontColor=#007DBC;" vertex="1" parent="tier_db">
+          <mxGeometry x="22" y="42" width="420" height="316" as="geometry" />
+        </mxCell>
+
+        <!-- RDS Card -->
+        <mxCell id="rds_card" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#3B48CC;strokeWidth=1.5;" vertex="1" parent="db_subnet">
+          <mxGeometry x="16" y="34" width="388" height="122" as="geometry" />
+        </mxCell>
+        <mxCell id="rds_icon" value="" style="sketch=0;outlineConnect=0;gradientColor=none;fillColor=#3B48CC;strokeColor=none;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.rds_postgresql_instance;" vertex="1" parent="rds_card">
+          <mxGeometry x="18" y="34" width="54" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="rds_txt" value="&lt;b&gt;Amazon RDS for PostgreSQL 17&lt;/b&gt;&lt;br&gt;・全メタデータ（User / 権限 / Issue / MR / CI履歴）&lt;br&gt;・TCP 5432 / SSL強制 / KMS暗号化&lt;br&gt;&lt;font color=&quot;#C92A2A&quot;&gt;※Amazon Aurora は公式非対応のため使用不可&lt;/font&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontSize=10.5;fontColor=#232F3E;" vertex="1" parent="rds_card">
+          <mxGeometry x="86" y="12" width="292" height="98" as="geometry" />
+        </mxCell>
+
+        <!-- ElastiCache Card -->
+        <mxCell id="redis_card" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#3B48CC;strokeWidth=1.5;" vertex="1" parent="db_subnet">
+          <mxGeometry x="16" y="174" width="388" height="122" as="geometry" />
+        </mxCell>
+        <mxCell id="redis_icon" value="" style="sketch=0;outlineConnect=0;gradientColor=none;fillColor=#3B48CC;strokeColor=none;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.elasticache_for_redis;" vertex="1" parent="redis_card">
+          <mxGeometry x="18" y="34" width="54" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="redis_txt" value="&lt;b&gt;Amazon ElastiCache (Valkey 7.2 / Redis互換)&lt;/b&gt;&lt;br&gt;・セッション・キャッシュ・Sidekiq ジョブキュー&lt;br&gt;・TCP 6379 / TLS + AUTH 認証 / noeviction&lt;br&gt;※非 Cluster モード（Multi-AZ レプリケーション）" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontSize=10.5;fontColor=#232F3E;" vertex="1" parent="redis_card">
+          <mxGeometry x="86" y="12" width="292" height="98" as="geometry" />
+        </mxCell>
+
+        <!-- EBS Card -->
+        <mxCell id="ebs_card" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#2B8A3E;strokeWidth=1.5;" vertex="1" parent="tier_db">
+          <mxGeometry x="22" y="382" width="420" height="122" as="geometry" />
+        </mxCell>
+        <mxCell id="ebs_icon" value="" style="sketch=0;outlineConnect=0;gradientColor=none;fillColor=#7AA116;strokeColor=none;aspect=fixed;shape=mxgraph.aws4.elastic_block_store_volume_gp3;" vertex="1" parent="ebs_card">
+          <mxGeometry x="32" y="32" width="46" height="58" as="geometry" />
+        </mxCell>
+        <mxCell id="ebs_txt" value="&lt;b&gt;Amazon EBS (gp3 / KMS 暗号化)&lt;/b&gt;&lt;br&gt;・Git リポジトリ実体（/var/opt/gitlab/git-data）&lt;br&gt;・Gitaly 専用ブロックストレージ（IOPS 独立設計）&lt;br&gt;&lt;font color=&quot;#C92A2A&quot;&gt;※Amazon EFS (NFS) は公式非推奨のため使用不可&lt;/font&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontSize=10.5;fontColor=#232F3E;" vertex="1" parent="ebs_card">
+          <mxGeometry x="96" y="12" width="312" height="98" as="geometry" />
+        </mxCell>
+
+        <!-- S3 Card -->
+        <mxCell id="s3_card" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#3F8624;strokeWidth=1.5;" vertex="1" parent="tier_db">
+          <mxGeometry x="22" y="528" width="420" height="145" as="geometry" />
+        </mxCell>
+        <mxCell id="s3_icon" value="" style="sketch=0;outlineConnect=0;gradientColor=none;fillColor=#3F8624;strokeColor=none;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.s3;" vertex="1" parent="s3_card">
+          <mxGeometry x="28" y="45" width="54" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="s3_txt" value="&lt;b&gt;Amazon S3（用途別 5 バケット / SSE-KMS）&lt;/b&gt;&lt;br&gt;・Artifacts / Git LFS / Uploads / Packages / Backups&lt;br&gt;・&lt;b&gt;S3 Gateway Endpoint（無料・NAT迂回）&lt;/b&gt;経由で通信&lt;br&gt;・IAM Role 認証（静的アクセスキーを完全排除）" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontSize=10.5;fontColor=#232F3E;" vertex="1" parent="s3_card">
+          <mxGeometry x="96" y="18" width="312" height="108" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== CLEAN HORIZONTAL EDGES ==================== -->
+        <!-- Client -> ALB -->
+        <mxCell id="e_cli_alb" value="HTTPS 443" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#232F3E;strokeWidth=2.5;endArrow=block;endFill=1;fontSize=10;fontStyle=1;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="client" target="alb_card">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
 
-        <!-- ALB -> NGINX -->
-        <mxCell id="e_alb_nginx" value="HTTP 80" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#ED7100;strokeWidth=2;fontSize=10;fontColor=#C8511B;" edge="1" parent="vpc" source="alb" target="nginx">
+        <!-- ALB -> NGINX (Left gutter inside Web tier) -->
+        <mxCell id="e_alb_nginx" value="HTTP 80" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#8C4FFF;strokeWidth=2;endArrow=block;endFill=1;fontSize=9;fontStyle=1;fontColor=#5F3DC4;labelBackgroundColor=#F2F6E8;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="tier_web" source="alb_card" target="web_ec2_card">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
 
-        <!-- NGINX -> Workhorse -->
-        <mxCell id="e_nginx_wh" value="Unix Socket" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#ED7100;strokeWidth=2;fontSize=9;fontColor=#C8511B;" edge="1" parent="ec2_group" source="nginx" target="workhorse">
-          <mxGeometry relative="1" as="geometry" />
+        <!-- Runner -> ALB (Polling along left edge outside Web tier) -->
+        <mxCell id="e_runner_alb" value="HTTPS ポーリング&lt;br&gt;(NAT GW経由)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#007DBC;strokeWidth=2;dashed=1;endArrow=block;endFill=1;fontSize=9;fontStyle=1;fontColor=#007DBC;labelBackgroundColor=#FFFFFF;exitX=0;exitY=0.5;entryX=0;entryY=0.8;" edge="1" parent="1" source="runner_card" target="alb_card">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="128" y="672" />
+              <mxPoint x="128" y="236" />
+            </Array>
+          </mxGeometry>
         </mxCell>
 
         <!-- Workhorse -> Puma -->
-        <mxCell id="e_wh_puma" value="UI / API / 認証" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#DD344C;strokeWidth=2;fontSize=9;fontColor=#DD344C;" edge="1" parent="ec2_group" source="workhorse" target="puma">
-          <mxGeometry relative="1" as="geometry" />
+        <mxCell id="e_wh_puma" value="UI / API" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#DD344C;strokeWidth=2.5;endArrow=block;endFill=1;fontSize=10;fontStyle=1;fontColor=#C92A2A;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.25;entryX=0;entryY=0.5;" edge="1" parent="1" source="workhorse" target="puma">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="505" y="469" />
+              <mxPoint x="505" y="217" />
+            </Array>
+          </mxGeometry>
         </mxCell>
 
         <!-- Workhorse -> Gitaly -->
-        <mxCell id="e_wh_gitaly" value="Git HTTP&#xa;(gRPC)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#3F8624;strokeWidth=2;fontSize=9;fontColor=#3F8624;" edge="1" parent="ec2_group" source="workhorse" target="gitaly">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-
-        <!-- Puma -> Gitaly -->
-        <mxCell id="e_puma_gitaly" value="差分取得 (gRPC)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#3F8624;strokeWidth=1.5;fontSize=9;fontColor=#3F8624;" edge="1" parent="ec2_group" source="puma" target="gitaly">
+        <mxCell id="e_wh_gitaly" value="Git HTTP" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#2B8A3E;strokeWidth=2;endArrow=block;endFill=1;fontSize=10;fontStyle=1;fontColor=#1B6E2D;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.65;entryX=0;entryY=0.4;" edge="1" parent="1" source="workhorse" target="gitaly">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="335" y="96" />
-              <mxPoint x="335" y="481" />
+              <mxPoint x="505" y="506" />
+              <mxPoint x="505" y="547" />
             </Array>
           </mxGeometry>
         </mxCell>
 
-        <!-- Sidekiq -> Gitaly -->
-        <mxCell id="e_sidekiq_gitaly" value="マージ/ミラー (gRPC)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#3F8624;strokeWidth=1.5;dashed=1;fontSize=9;fontColor=#3F8624;" edge="1" parent="ec2_group" source="sidekiq" target="gitaly">
+        <!-- Workhorse -> S3 (Bottom gutter across AP tier) -->
+        <mxCell id="e_wh_s3" value="Direct Upload (HTTPS / IAM Role / S3 Endpoint 経由)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#3F8624;strokeWidth=2;dashed=1;endArrow=block;endFill=1;fontSize=10;fontStyle=1;fontColor=#2B8A3E;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.9;entryX=0;entryY=0.65;" edge="1" parent="1" source="workhorse" target="s3_card">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="355" y="291" />
-              <mxPoint x="355" y="495" />
+              <mxPoint x="505" y="529" />
+              <mxPoint x="505" y="786" />
+              <mxPoint x="950" y="786" />
+              <mxPoint x="950" y="700" />
             </Array>
           </mxGeometry>
-        </mxCell>
-
-        <!-- Gitaly -> EBS -->
-        <mxCell id="e_gitaly_ebs" value="Disk I/O" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#3F8624;strokeWidth=2;fontSize=9;fontColor=#3F8624;" edge="1" parent="ec2_group" source="gitaly" target="ebs">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-
-        <!-- Workhorse -> S3 Endpoint (Direct Upload) -->
-        <mxCell id="e_wh_s3ep" value="Direct Upload (HTTPS / IAM Role)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#3F8624;strokeWidth=2;fontSize=10;fontColor=#3F8624;" edge="1" parent="aws_cloud" source="workhorse" target="s3_ep">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="469" y="128" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-
-        <!-- S3 Endpoint -> S3 -->
-        <mxCell id="e_s3ep_s3" value="AWS内部" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#3F8624;strokeWidth=2;fontSize=9;fontColor=#3F8624;" edge="1" parent="aws_cloud" source="s3_ep" target="s3">
-          <mxGeometry relative="1" as="geometry" />
         </mxCell>
 
         <!-- Puma -> RDS -->
-        <mxCell id="e_puma_rds" value="TCP 5432" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#3B48CC;strokeWidth=2;fontSize=10;fontColor=#3B48CC;" edge="1" parent="vpc" source="puma" target="rds">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="780" y="184" />
-              <mxPoint x="780" y="300" />
-            </Array>
-          </mxGeometry>
+        <mxCell id="e_puma_rds" value="TCP 5432" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#3B48CC;strokeWidth=2.5;endArrow=block;endFill=1;fontSize=10;fontStyle=1;fontColor=#3B48CC;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.35;entryX=0;entryY=0.4;" edge="1" parent="1" source="puma" target="rds_card">
+          <mxGeometry relative="1" as="geometry" />
         </mxCell>
 
-        <!-- Puma -> ElastiCache (Cache/Session/Enqueue) -->
-        <mxCell id="e_puma_redis" value="TCP 6379 (Cache/Enqueue)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#E7157B;strokeWidth=1.8;dashed=1;fontSize=9;fontColor=#E7157B;" edge="1" parent="vpc" source="puma" target="redis">
+        <!-- Puma -> ElastiCache -->
+        <mxCell id="e_puma_redis" value="Cache / Enqueue" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#E7157B;strokeWidth=1.8;dashed=1;endArrow=block;endFill=1;fontSize=9;fontStyle=1;fontColor=#C2255C;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.78;entryX=0;entryY=0.25;" edge="1" parent="1" source="puma" target="redis_card">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="768" y="198" />
-              <mxPoint x="768" y="525" />
+              <mxPoint x="942" y="251" />
+              <mxPoint x="942" y="325" />
             </Array>
           </mxGeometry>
         </mxCell>
 
         <!-- Sidekiq -> RDS -->
-        <mxCell id="e_sidekiq_rds" value="TCP 5432" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#3B48CC;strokeWidth=1.8;fontSize=9;fontColor=#3B48CC;" edge="1" parent="vpc" source="sidekiq" target="rds">
+        <mxCell id="e_sidekiq_rds" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#3B48CC;strokeWidth=1.8;endArrow=block;endFill=1;exitX=1;exitY=0.25;entryX=0;entryY=0.78;" edge="1" parent="1" source="sidekiq" target="rds_card">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="790" y="378" />
-              <mxPoint x="790" y="325" />
+              <mxPoint x="960" y="350" />
+              <mxPoint x="960" y="249" />
             </Array>
           </mxGeometry>
         </mxCell>
 
-        <!-- Sidekiq <-> ElastiCache (Dequeue Jobs) -->
-        <mxCell id="e_sidekiq_redis" value="TCP 6379 (Dequeue)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#E7157B;strokeWidth=2;dashed=1;fontSize=9;fontColor=#E7157B;" edge="1" parent="vpc" source="sidekiq" target="redis">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="780" y="395" />
-              <mxPoint x="780" y="545" />
-            </Array>
-          </mxGeometry>
+        <!-- Sidekiq <-> ElastiCache -->
+        <mxCell id="e_sidekiq_redis" value="TCP 6379&lt;br&gt;(Dequeue)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#E7157B;strokeWidth=2.5;dashed=1;endArrow=block;endFill=1;startArrow=block;startFill=1;fontSize=9;fontStyle=1;fontColor=#C2255C;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.6;entryX=0;entryY=0.65;" edge="1" parent="1" source="sidekiq" target="redis_card">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Gitaly -> EBS -->
+        <mxCell id="e_gitaly_ebs" value="Disk I/O" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#2B8A3E;strokeWidth=2.5;endArrow=block;endFill=1;fontSize=10;fontStyle=1;fontColor=#1B6E2D;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="gitaly" target="ebs_card">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Puma/Sidekiq -> Gitaly (Internal gRPC inside AP tier) -->
+        <mxCell id="e_sidekiq_gitaly" value="差分取得・マージ (gRPC)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#2B8A3E;strokeWidth=1.8;endArrow=block;endFill=1;fontSize=9;fontStyle=1;fontColor=#1B6E2D;labelBackgroundColor=#FFF8F0;" edge="1" parent="tier_ap" source="sidekiq" target="gitaly">
+          <mxGeometry relative="1" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>

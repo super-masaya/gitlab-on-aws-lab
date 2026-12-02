@@ -19,7 +19,7 @@
 GitLabは単なる1つのWebアプリではなく、役割の異なる複数のコンポーネントの集合体です。
 Linuxパッケージ版（通称 **Omnibus GitLab**）をEC2にインストールすると、これらが一括で導入されます。
 
-![GitLab 内部アーキテクチャと AWS マネージドサービス分離構成](images/gitlab-internal-architecture.png)
+![GitLab 内部アーキテクチャと AWS マネージドサービス分離構成（Web 三層構造）](images/gitlab-internal-architecture.png)
 
 > [!TIP]
 > 編集可能な **draw.io ソースファイル**（AWS公式アイコン `mxgraph.aws4` 使用）: [`docs/diagrams/gitlab-internal-architecture.drawio`](diagrams/gitlab-internal-architecture.drawio)
