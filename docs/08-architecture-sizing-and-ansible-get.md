@@ -1,4 +1,4 @@
-# Phase 5: 大規模システム構成設計 & Ansible 版 GET 構築実践ガイド（AWS 3k RA 準拠）
+# 08. 大規模システム構成設計 & Ansible 版 GET 構築実践ガイド（AWS 3k RA 準拠）
 
 本ドキュメントでは、AWS 上に高可用性（HA）を備えた本番用 **Self-Managed GitLab** を構築するための **「システム構成設計」** と、顧客環境の制約により **Terraform が利用できない環境において Ansible + GET（GitLab Environment Toolkit）で構築する具体的手順** を解説します。
 
@@ -12,7 +12,7 @@ GitLab 公式の **Reference Architectures（リファレンスアーキテク�
 
 | 規模区分 | 想定ユーザー数上限 | 想定ピーク負荷（RPS内訳） | アーキテクチャ特徴 |
 | :--- | :--- | :--- | :--- |
-| **Up to 20 RPS** | 〜1,000人 | API: 20 / Web: 2 / Git Pull: 2 / Git Push: 1 | **シングルノード**（非HA）。小規模環境や検証環境向け（本リポジトリ Phase 2 の構成に近い）。 |
+| **Up to 20 RPS** | 〜1,000人 | API: 20 / Web: 2 / Git Pull: 2 / Git Push: 1 | **シングルノード**（非HA）。小規模環境や検証環境向け（本リポジトリ [05-gitlab-deploy.md](05-gitlab-deploy.md) の構成に近い）。 |
 | **Up to 40 RPS** | 〜2,000人 | API: 40 / Web: 4 / Git Pull: 4 / Git Push: 1 | アプリ層冗長化の入り口だが、Gitaly 単一障害点が残る中間構成。 |
 | **Up to 60 RPS（3k RA）** | **〜3,000人** | **API: 60 / Web: 6 / Git Pull: 6 / Git Push: 1** | **★最小の完全 HA（高可用性）推奨構成**。Gitaly Cluster（3重化）を含む全層で単一障害点（SPOF）を排除可能。 |
 | **Up to 100 RPS（5k RA）〜** | 〜5,000人以上 | API: 100 / Web: 10 / Git Pull: 10 / Git Push: 2〜 | Webservice と Sidekiq の完全ノード分離、Redis の用途別（Cache / Persistent）分割、PgBouncer 多段化を行う大規模構成。 |
@@ -278,7 +278,7 @@ GitLab では **Consolidated Object Storage（統合オブジェクトストレ�
 | **`terraform-state`** | GitLab Managed Terraform State 利用時の `.tfstate` | 利用しない場合も空バケットを用意しておくと設定が統一できる。 |
 | **`dependency-proxy`** | コンテナイメージ等のプロキシキャッシュ | キャッシュ用途のため一定期間後の自動削除可。 |
 | **`pages`** | GitLab Pages（静的ドキュメントサイト公開機能）のビルド成果物 | 利用する場合のみ使用。 |
-| **`backups`** | `gitlab-backup create` で出力されるアーカイブ tar | 別途 S3 Object Lock / Glacier 移行ライフサイクルを設定（Phase 6 参照）。 |
+| **`backups`** | `gitlab-backup create` で出力されるアーカイブ tar | 別途 S3 Object Lock / Glacier 移行ライフサイクルを設定（[09-enterprise-operations-and-migration.md](09-enterprise-operations-and-migration.md) 参照）。 |
 | **`registry`** | Container Registry のレイヤーデータ（※統合設定とは別ブロックで指定） | コンテナレジストリ有効化時に使用。 |
 
 ### 4.3 Gitaly Cluster（Praefect）の複製・容量・フェイルオーバー設計
@@ -310,7 +310,7 @@ GitLab では **Consolidated Object Storage（統合オブジェクトストレ�
 | :--- | :--- | :--- | :--- |
 | **パターン①：HTTPS 一本化（ALB のみ）** | **ALB で TLS 終端**（ACM / インポート証明書） | **無効化（閉鎖）** | **【閉域・統制環境で人気】** クライアントの SSH 鍵管理（退職時の公開鍵消し忘れ等）が不要になり、PAT／OAuth による HTTPS 通信のみに統一できる。WAF 適用やアクセスログ取得も ALB 1箇所で完結。 |
 | **パターン②：ALB（HTTPS）＋ NLB（SSH）併用** | **ALB で TLS 終端** | **NLB（TCP 22 パススルー）** → Rails EC2 の GitLab Shell (sshd) | 開発者が SSH 鍵による `git@gitlab...:group/proj.git` 操作を強く求める場合の標準構成。社内 DNS で同一ドメイン解決または SSH 専用ホスト名（`ssh.gitlab...`）を割り当てる。 |
-| **パターン③：End-to-End TLS（ALB 再暗号化 または NLB パススルー）** | ALB(443) → NGINX(443) **VPC内も再暗号化** | NLB(22) → Rails(22) | 金融・重要インフラ等で「VPC 内部の LB〜EC2 間も平文 HTTP(80) を一切流してはならない」セキュリティ基準がある場合に採用。EC2 内の NGINX にも内部 CA 証明書を配置する（Phase 6 の証明書更新対象が増えるトレードオフあり）。 |
+| **パターン③：End-to-End TLS（ALB 再暗号化 または NLB パススルー）** | ALB(443) → NGINX(443) **VPC内も再暗号化** | NLB(22) → Rails(22) | 金融・重要インフラ等で「VPC 内部の LB〜EC2 間も平文 HTTP(80) を一切流してはならない」セキュリティ基準がある場合に採用。EC2 内の NGINX にも内部 CA 証明書を配置する（`09` の証明書更新対象が増えるトレードオフあり）。 |
 
 ### 5.2 通信要件定義用：主要ポート一覧表
 
@@ -351,7 +351,7 @@ Security Group および社内ファイアウォール申請書の基礎資料�
 - **メジャーリリース（`X.0.0`）**: **毎年1回（例年5月頃）** リリースされ、非推奨機能の削除や破壊的変更が含まれます。
 - **セキュリティパッチ提供範囲（N-2 ルール）**:
   - 重大な脆弱性修正を含むパッチリリース（月2回程度）がバックポート提供されるのは **「最新マイナーバージョン（N）＋ 直近2世代前（N-1, N-2）までの計3マイナー世代（＝約3ヶ月分）」のみ** です。
-  - **運用設計への反映**: 年1回しかアップデートしない計画だとセキュリティパッチ対象外期間が生まれてしまうため、**原則として四半期に1回（3ヶ月おき）の定期マイナーバージョンアップ計画** を保守設計（Phase 6）に組み込みます（緊急の Critical 脆弱性発生時は臨時パッチ適用）。
+  - **運用設計への反映**: 年1回しかアップデートしない計画だとセキュリティパッチ対象外期間が生まれてしまうため、**原則として四半期に1回（3ヶ月おき）の定期マイナーバージョンアップ計画** を保守設計（[09-enterprise-operations-and-migration.md](09-enterprise-operations-and-migration.md)）に組み込みます（緊急の Critical 脆弱性発生時は臨時パッチ適用）。
 
 #### ② プラン（Free / Premium / Ultimate）主要機能差の早見表
 

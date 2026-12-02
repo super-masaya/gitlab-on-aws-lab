@@ -1,6 +1,6 @@
-# Phase 2: GitLab本体 + マネージドサービス分離構成のデプロイ手順（お名前.com + ACM HTTPS化）
+# 05. GitLab本体 + マネージドサービス分離構成のデプロイ手順（お名前.com + ACM HTTPS化）
 
-Phase 2 では、Phase 1 のネットワーク・セキュリティ基盤の上に以下を構築し、**`https://gitlab.<あなたのドメイン>`** でアクセスできる本番準拠の GitLab 環境を立ち上げます。
+このステップでは、[04-network-security.md](04-network-security.md) のネットワーク・セキュリティ基盤の上に以下を構築し、**`https://gitlab.<あなたのドメイン>`** でアクセスできる本番準拠の GitLab 環境を立ち上げます。
 
 - **AWS ACM**: お名前.comのサブドメイン向け無料SSL証明書
 - **Amazon S3（5バケット分離）**: `artifacts` / `lfs` / `uploads` / `packages` / `backups`（SSE-KMS + IAM Role接続・静的キーゼロ）

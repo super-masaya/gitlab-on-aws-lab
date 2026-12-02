@@ -1,4 +1,4 @@
-# 前提知識: DevSecOps と GitLab の開発スタイル
+# 01. DevSecOps と GitLab の開発スタイル
 
 AWS上にGitLabをホストする前に、**「なぜ企業がGitLabを採用するのか」「GitLabでどのように開発（DevSecOps）が進められるのか」** を理解しておくと、インフラ設計や運用の意図がぐっと明確になります。
 
@@ -141,7 +141,7 @@ GitHub の Pull Request（PR）に相当するものが GitLab では **Merge Re
 
 ## 5. DevSecOps の要件が「AWS インフラ設計」にどう直結するか？
 
-ここまでの GitLab の開発スタイルを押さえると、次の [00-architecture-and-roadmap.md](00-architecture-and-roadmap.md) で学ぶ **AWSベストプラクティス設計の理由** がすべて繋がります。
+ここまでの GitLab の開発スタイルを押さえると、[03-architecture-and-roadmap.md](03-architecture-and-roadmap.md) で学ぶ **AWSベストプラクティス設計の理由** がすべて繋がります。
 
 | DevSecOps / GitLab の動き | 求められる AWS インフラ設計（本プロジェクトでの実装） |
 | :--- | :--- |
@@ -153,4 +153,4 @@ GitHub の Pull Request（PR）に相当するものが GitLab では **Merge Re
 
 ---
 
-▶ 次のステップ: [00-architecture-and-roadmap.md](00-architecture-and-roadmap.md)（GitLab内部構造とAWSベストプラクティス設計ガイド）へ進む
+▶ 次のステップ: [02-git-fundamentals-and-gitlab-workflow.md](02-git-fundamentals-and-gitlab-workflow.md)（Git の基本概念と実践操作ガイド）へ進む

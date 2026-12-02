@@ -1,7 +1,7 @@
-# Phase 6: 大規模運用保守・セキュリティ強化・移行設計ガイド（Self-Managed on AWS）
+# 09. 大規模運用保守・セキュリティ強化・移行設計ガイド（Self-Managed on AWS）
 
 本ドキュメントでは、AWS 上の **Self-Managed GitLab**（特に 3,000ユーザー規模以上の HA 構成および閉域エンタープライズ環境）を長期にわたり安全・安定的に維持するための **「運用保守設計」「セキュリティ強化（Hardening）」「移行方式」** を解説します。  
-基本の単一ノード運用手順（[03-phase3-post-deploy-operations.md](03-phase3-post-deploy-operations.md)）から一歩踏み込み、大規模構成特有の課題と解決策を整理しています。
+基本の単一ノード運用手順（[06-post-deploy-operations.md](06-post-deploy-operations.md)）から一歩踏み込み、大規模構成特有の課題と解決策を整理しています。
 
 ---
 
@@ -154,7 +154,7 @@ GitLab は複数マイナーバージョンを一気に飛び越えてアップ�
 
 ### 4.3 TLS 終端の位置による証明書更新対象の整理
 
-採用したネットワーク構成（Phase 5 セクション 5.1）によって、年1回（または数ヶ月ごと）の SSL/TLS 証明書更新作業の対象がまったく異なります。
+採用したネットワーク構成（[08-architecture-sizing-and-ansible-get.md](08-architecture-sizing-and-ansible-get.md) セクション 5.1）によって、年1回（または数ヶ月ごと）の SSL/TLS 証明書更新作業の対象がまったく異なります。
 
 | TLS 終端パターン | 更新対象コンポーネント | 更新手順とサービス停止有無 |
 | :--- | :--- | :--- |
