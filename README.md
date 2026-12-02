@@ -13,8 +13,11 @@ Terraformを用いてAWS Well-Architected FrameworkおよびGitLab公式の推�
 | **Phase 2** | GitLab本体 + RDS / ElastiCache / S3 / ALB + ACM HTTPS化 | [docs/02-phase2-gitlab-deploy.md](docs/02-phase2-gitlab-deploy.md) | 実装済み |
 | **Phase 3** | GitLab運用ハンズオン（初期設定・SSL/TLS・SES・Registry・SSO・RDS・バックアップ・監視） | [docs/03-phase3-post-deploy-operations.md](docs/03-phase3-post-deploy-operations.md) | 完了 |
 | **Phase 3b** | Git の基本概念と実践操作ガイド（4領域・ブランチ・MR・コンフリクト・Git LFS） | [docs/03b-git-fundamentals-and-gitlab-workflow.md](docs/03b-git-fundamentals-and-gitlab-workflow.md) | 完了 |
-| **Phase 4** | GitLab Runner分離構築 & CI/CD実践 | （Phase 3b後に作成） | 未着手 |
-| **Phase 5** | クリーンアップ & 本番移行チェックリスト | （最終フェーズ） | 未着手 |
+| **Phase 4** | エンタープライズ方式設計・ガバナンス実装ガイド（階層グループ・RBAC・MR統制・LFS・検索・AD/LDAP・監査・閉域連携） | [docs/04-phase4-system-method-and-governance.md](docs/04-phase4-system-method-and-governance.md) | 完了 |
+| **Phase 5** | 大規模システム構成設計 & Ansible版GET構築実践ガイド（3k RA・RDS/ElastiCache/S3置換・Gitaly Cluster・通信ポート一覧） | [docs/05-phase5-architecture-sizing-and-ansible-get.md](docs/05-phase5-architecture-sizing-and-ansible-get.md) | 完了 |
+| **Phase 6** | 大規模運用保守・セキュリティ強化・移行設計ガイド（AWS Backup Vault Lock・監視・棚卸API・無停止更新・Hardening・移行） | [docs/06-phase6-enterprise-operations-security-migration.md](docs/06-phase6-enterprise-operations-security-migration.md) | 完了 |
+| **Phase 7** | GitLab Runner分離構築 & CI/CD実践 | （Phase 6後に作成） | 未着手 |
+| **Phase 8** | クリーンアップ & 本番移行チェックリスト | （最終フェーズ） | 未着手 |
 
 ## AWS構成図（Phase 1〜4 完成形）
 
@@ -33,6 +36,9 @@ Terraformを用いてAWS Well-Architected FrameworkおよびGitLab公式の推�
 │   ├── 02-phase2-gitlab-deploy.md
 │   ├── 03-phase3-post-deploy-operations.md
 │   ├── 03b-git-fundamentals-and-gitlab-workflow.md
+│   ├── 04-phase4-system-method-and-governance.md
+│   ├── 05-phase5-architecture-sizing-and-ansible-get.md
+│   ├── 06-phase6-enterprise-operations-security-migration.md
 │   ├── diagrams/          # draw.io 構成図（AWS公式アイコン）
 │   └── images/            # 構成図PNG画像
 └── terraform/             # Terraform IaCコード
