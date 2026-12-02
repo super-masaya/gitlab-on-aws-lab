@@ -1,0 +1,112 @@
+<mxfile host="app.diagrams.net" modified="2026-12-02T10:41:00.000Z" agent="Antigravity" version="24.7.17" type="device">
+  <diagram id="gitlab-runner-cicd" name="GitLab Runner and CI/CD on AWS">
+    <mxGraphModel dx="1380" dy="660" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1380" pageHeight="660" background="#FFFFFF" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <mxCell id="title" value="GitLab CI/CD パイプライン実行フローと AWS 上の GitLab Runner 分離アーキテクチャ" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=18;fontStyle=1;fontColor=#232F3E;" vertex="1" parent="1">
+          <mxGeometry x="30" y="16" width="980" height="32" as="geometry" />
+        </mxCell>
+
+        <!-- Developer -->
+        <mxCell id="dev" value="開発者&lt;br&gt;git push / MR作成&lt;br&gt;(.gitlab-ci.yml)" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#232F3E;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=11;fontStyle=1;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.users;" vertex="1" parent="1">
+          <mxGeometry x="45" y="130" width="60" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- GitLab Core Side -->
+        <mxCell id="gl_side" value="GitLab 本体側（パイプライン制御・結果保管）" style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;fillColor=#FFF8F0;strokeColor=#ED7100;strokeWidth=2;verticalAlign=top;fontSize=12;fontStyle=1;fontColor=#C8511B;" vertex="1" parent="1">
+          <mxGeometry x="195" y="68" width="300" height="555" as="geometry" />
+        </mxCell>
+        <mxCell id="alb" value="External ALB&lt;br&gt;HTTPS 443 (ACM TLS 1.3)" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#8C4FFF;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=10;fontStyle=1;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.application_load_balancer;" vertex="1" parent="gl_side">
+          <mxGeometry x="123" y="48" width="54" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="gl_ec2" value="GitLab 本体 EC2&lt;br&gt;Puma / Workhorse / Sidekiq&lt;br&gt;(Jobキュー管理・MR結果表示)" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#ED7100;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=10;fontStyle=1;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.ec2;" vertex="1" parent="gl_side">
+          <mxGeometry x="123" y="226" width="54" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="s3_art" value="Amazon S3 バケット&lt;br&gt;CI Artifacts / Jobログ / Cache&lt;br&gt;(SSE-KMS / IAM Role保存)" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#3F8624;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=10;fontStyle=1;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.s3;" vertex="1" parent="gl_side">
+          <mxGeometry x="123" y="418" width="54" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="e_alb_gl" value="HTTP 80" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#ED7100;strokeWidth=2;endArrow=block;endFill=1;fontSize=9;fontStyle=1;fontColor=#C8511B;labelBackgroundColor=#FFF8F0;exitX=0;exitY=0.75;entryX=0;entryY=0.25;" edge="1" parent="gl_side" source="alb" target="gl_ec2">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="52" y="88" />
+              <mxPoint x="52" y="240" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_gl_s3" value="Artifacts / ログ格納" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#3F8624;strokeWidth=2;endArrow=block;endFill=1;fontSize=9;fontStyle=1;fontColor=#2B8A3E;labelBackgroundColor=#FFF8F0;exitX=0;exitY=0.75;entryX=0;entryY=0.25;" edge="1" parent="gl_side" source="gl_ec2" target="s3_art">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="52" y="266" />
+              <mxPoint x="52" y="432" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- GitLab Runner Side -->
+        <mxCell id="runner_side" value="GitLab Runner 層（Private App Subnet / インバウンド完全閉鎖 SG）" style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;fillColor=#EBFBEE;strokeColor=#2B8A3E;strokeWidth=2;verticalAlign=top;fontSize=12;fontStyle=1;fontColor=#1B6E2D;" vertex="1" parent="1">
+          <mxGeometry x="655" y="68" width="380" height="555" as="geometry" />
+        </mxCell>
+        <mxCell id="runner_ec2" value="GitLab Runner EC2（本体と完全分離）&lt;br&gt;Docker Executor / 認証トークン (glrt-...)&lt;br&gt;※本番大規模は Fleeting + AWS ASG (Spot)" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#ED7100;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=10;fontStyle=1;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.ec2;" vertex="1" parent="runner_side">
+          <mxGeometry x="163" y="48" width="54" height="54" as="geometry" />
+        </mxCell>
+
+        <mxCell id="pipe_box" value="パイプライン実行（使い捨て Docker コンテナ）" style="rounded=1;arcSize=5;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#2B8A3E;strokeWidth=1.5;dashed=1;verticalAlign=top;fontSize=11;fontStyle=1;fontColor=#1B6E2D;" vertex="1" parent="runner_side">
+          <mxGeometry x="25" y="195" width="330" height="335" as="geometry" />
+        </mxCell>
+        <mxCell id="st1" value="&lt;b&gt;Stage 1: lint / test&lt;/b&gt;&lt;br&gt;Markdown・コード Lint / 単体テスト自動実行" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E7F5FF;strokeColor=#1971C2;strokeWidth=2;fontSize=11;fontColor=#232F3E;" vertex="1" parent="pipe_box">
+          <mxGeometry x="20" y="42" width="290" height="66" as="geometry" />
+        </mxCell>
+        <mxCell id="st2" value="&lt;b&gt;Stage 2: security（シフトレフト検査）&lt;/b&gt;&lt;br&gt;Secret Detection / SAST による脆弱性・機密検知" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF5F5;strokeColor=#E03131;strokeWidth=2;fontSize=11;fontColor=#232F3E;" vertex="1" parent="pipe_box">
+          <mxGeometry x="20" y="138" width="290" height="66" as="geometry" />
+        </mxCell>
+        <mxCell id="st3" value="&lt;b&gt;Stage 3: build / deploy&lt;/b&gt;&lt;br&gt;コンテナ・成果物ビルド / AWS OIDC で安全デプロイ" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F3F0FF;strokeColor=#6741D9;strokeWidth=2;fontSize=11;fontColor=#232F3E;" vertex="1" parent="pipe_box">
+          <mxGeometry x="20" y="234" width="290" height="66" as="geometry" />
+        </mxCell>
+        <mxCell id="e_st1_2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#495057;strokeWidth=2;endArrow=block;endFill=1;" edge="1" parent="pipe_box" source="st1" target="st2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_st2_3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#495057;strokeWidth=2;endArrow=block;endFill=1;" edge="1" parent="pipe_box" source="st2" target="st3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- AWS Integrated Services -->
+        <mxCell id="aws_svc" value="連携 AWS サービス（閉域対応）" style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;fillColor=#FAFAFA;strokeColor=#AAB7B8;strokeWidth=1.5;verticalAlign=top;fontSize=12;fontStyle=1;fontColor=#232F3E;" vertex="1" parent="1">
+          <mxGeometry x="1095" y="68" width="255" height="555" as="geometry" />
+        </mxCell>
+        <mxCell id="ecr" value="Amazon ECR / GitLab Registry&lt;br&gt;CI用イメージ取得&lt;br&gt;(閉域時は社内ミラー必須)" style="sketch=0;outlineConnect=0;fontColor=#232F3E;fillColor=#ED7100;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=10;fontStyle=1;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.ecr;" vertex="1" parent="aws_svc">
+          <mxGeometry x="100" y="55" width="54" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="ssm" value="AWS SSM Session Manager&lt;br&gt;Runner 初期登録・保守&lt;br&gt;(SSH 22 ポート不要)" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#E7157B;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=10;fontStyle=0;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.systems_manager;" vertex="1" parent="aws_svc">
+          <mxGeometry x="100" y="232" width="54" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="asg" value="デプロイ先 AWS 環境&lt;br&gt;IAM OIDC (一時認証)&lt;br&gt;※閉域は IAM Role 分離" style="sketch=0;outlineConnect=0;fontColor=#232F3E;fillColor=#ED7100;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=10;fontStyle=1;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.auto_scaling3;" vertex="1" parent="aws_svc">
+          <mxGeometry x="100" y="405" width="54" height="54" as="geometry" />
+        </mxCell>
+
+        <!-- Cross-container Edges -->
+        <mxCell id="e_dev_alb" value="HTTPS 443" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#232F3E;strokeWidth=2;endArrow=block;endFill=1;fontSize=10;fontStyle=1;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="dev" target="alb">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_poll" value="★アウトバウンド HTTPS ポーリング (443)&lt;br&gt;（GitLab → Runner 通信なし・SGインバウンド閉鎖）" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#2B8A3E;strokeWidth=2.5;endArrow=block;endFill=1;fontSize=10;fontStyle=1;fontColor=#1B6E2D;labelBackgroundColor=#FFFFFF;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" edge="1" parent="1" source="runner_ec2" target="alb">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_result" value="Jobログ・Artifacts・&lt;br&gt;テスト結果送信 (HTTPS)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#6741D9;strokeWidth=2;dashed=1;endArrow=block;endFill=1;fontSize=10;fontStyle=1;fontColor=#5F3DC4;labelBackgroundColor=#FFFFFF;exitX=0;exitY=0.4;entryX=1;entryY=0.5;" edge="1" parent="1" source="pipe_box" target="gl_ec2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_run_ecr" value="Image Pull" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#ED7100;strokeWidth=2;endArrow=block;endFill=1;fontSize=9;fontStyle=1;fontColor=#C8511B;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="runner_side" target="ecr">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1065" y="150" />
+              <mxPoint x="1065" y="150" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_run_dep" value="AssumeRole" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#6741D9;strokeWidth=2;endArrow=block;endFill=1;fontSize=9;fontStyle=1;fontColor=#5F3DC4;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="st3" target="asg">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

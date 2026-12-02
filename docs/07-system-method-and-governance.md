@@ -289,7 +289,7 @@ Word や Excel などのバイナリ設計書はテキストのように行単�
 - **GitLab Workflow for VS Code 拡張機能（全プラン）**:
   - VS Code 上で Issue 確認、ブランチ切替、MR 作成、レビューコメントへの返信、パイプライン結果確認まで完結できる公式拡張機能です。
   - **閉域 AWS 環境での注意点**: インターネット上の VS Code Marketplace に直接接続できない開発端末・VDI 環境では、管理者が `.vsix` 拡張機能パッケージを取得して社内ファイルサーバ／パッケージリポジトリで配布します。また Self-Managed GitLab の URL（`gitlab.instanceUrl`）と社内 CA 証明書（独自プライベート CA 利用時は `NODE_EXTRA_CA_CERTS` 環境変数）を端末側へ設定し、Personal Access Token（`api`, `read_repository`, `write_repository`）または OAuth で接続します。
-- **CI/CD の位置づけ**: 初期フェーズ（成果物・設計書管理中心）では CI/CD を必須とせず、段階的拡張（Stage 2 以降）として文書 Lint、Secret Detection、ビルド自動化へ広げる設計にすると導入ハードルを抑えられます（学習環境での Runner 分離構築は `06` で詳述予定）。
+- **CI/CD の位置づけ**: 初期フェーズ（成果物・設計書管理中心）では CI/CD を必須とせず、段階的拡張（Stage 2 以降）として文書 Lint、Secret Detection、ビルド自動化へ広げる設計にすると導入ハードルを抑えられます（Runner の分離構築と CI/CD 実践は [06-gitlab-runner-and-cicd.md](06-gitlab-runner-and-cicd.md) を参照）。
 
 ---
 

@@ -517,4 +517,4 @@ sudo gitlab-rails console
 
 ---
 
-▶ 次のステップ: [07-system-method-and-governance.md](07-system-method-and-governance.md)（エンタープライズ方式設計・ガバナンス実装ガイド）へ進む
+▶ 次のステップ: [06-gitlab-runner-and-cicd.md](06-gitlab-runner-and-cicd.md)（GitLab Runner 分離構築 & CI/CD 実践ガイド）へ進む
