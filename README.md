@@ -12,7 +12,7 @@ Terraformを用いてAWS Well-Architected FrameworkおよびGitLab公式の推�
 | **03** | Part 1: 基礎・全体設計 | GitLab内部構造 & AWSベストプラクティス設計 | [docs/03-architecture-and-roadmap.md](docs/03-architecture-and-roadmap.md) | 完了 |
 | **04** | Part 2: 学習ハンズオン | AWS 学習環境の設計と Terraform デプロイ（VPC・セキュリティ基盤〜GitLab本体・ACM HTTPS化・クリーンアップ） | [docs/04-aws-lab-deploy.md](docs/04-aws-lab-deploy.md) | 実装済み |
 | **05** | Part 2: 学習ハンズオン | デプロイ後の初期設定・基本運用ガイド（SSL/TLS・SES・Registry・SSO・バックアップ・監視） | [docs/05-post-deploy-operations.md](docs/05-post-deploy-operations.md) | 完了 |
-| **06** | Part 2: 学習ハンズオン | GitLab Runner 分離構築 & CI/CD 実践 | （作成予定） | 未着手 |
+| **06** | Part 2: 学習ハンズオン | GitLab Runner 分離構築 & CI/CD 実践（`.gitlab-ci.yml`・AWS OIDC・閉域対策・AWS CI/CD比較と選定方法） | [docs/06-gitlab-runner-and-cicd.md](docs/06-gitlab-runner-and-cicd.md) | 完了 |
 | **07** | Part 3: 本番設計・運用 | エンタープライズ方式設計・ガバナンス実装ガイド（階層グループ・RBAC・MR統制・LFS・検索・AD/LDAP・監査・閉域連携） | [docs/07-system-method-and-governance.md](docs/07-system-method-and-governance.md) | 完了 |
 | **08** | Part 3: 本番設計・運用 | 大規模システム構成設計 & Ansible版GET構築実践ガイド（3k RA・RDS/ElastiCache/S3置換・Gitaly Cluster・通信ポート一覧） | [docs/08-architecture-sizing-and-ansible-get.md](docs/08-architecture-sizing-and-ansible-get.md) | 完了 |
 | **09** | Part 3: 本番設計・運用 | 大規模運用保守・セキュリティ強化・移行設計ガイド（Vault Lock・監視・棚卸API・無停止更新・Hardening・移行チェックリスト） | [docs/09-enterprise-operations-and-migration.md](docs/09-enterprise-operations-and-migration.md) | 完了 |
@@ -33,6 +33,7 @@ Terraformを用いてAWS Well-Architected FrameworkおよびGitLab公式の推�
 │   ├── 03-architecture-and-roadmap.md
 │   ├── 04-aws-lab-deploy.md
 │   ├── 05-post-deploy-operations.md
+│   ├── 06-gitlab-runner-and-cicd.md
 │   ├── 07-system-method-and-governance.md
 │   ├── 08-architecture-sizing-and-ansible-get.md
 │   ├── 09-enterprise-operations-and-migration.md
