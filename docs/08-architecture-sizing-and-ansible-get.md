@@ -12,7 +12,7 @@ GitLab 公式の **Reference Architectures（リファレンスアーキテク�
 
 | 規模区分 | 想定ユーザー数上限 | 想定ピーク負荷（RPS内訳） | アーキテクチャ特徴 |
 | :--- | :--- | :--- | :--- |
-| **Up to 20 RPS** | 〜1,000人 | API: 20 / Web: 2 / Git Pull: 2 / Git Push: 1 | **シングルノード**（非HA）。小規模環境や検証環境向け（本リポジトリ [05-gitlab-deploy.md](05-gitlab-deploy.md) の構成に近い）。 |
+| **Up to 20 RPS** | 〜1,000人 | API: 20 / Web: 2 / Git Pull: 2 / Git Push: 1 | **シングルノード**（非HA）。小規模環境や検証環境向け（本リポジトリ [04-aws-lab-deploy.md](04-aws-lab-deploy.md) の構成に近い）。 |
 | **Up to 40 RPS** | 〜2,000人 | API: 40 / Web: 4 / Git Pull: 4 / Git Push: 1 | アプリ層冗長化の入り口だが、Gitaly 単一障害点が残る中間構成。 |
 | **Up to 60 RPS（3k RA）** | **〜3,000人** | **API: 60 / Web: 6 / Git Pull: 6 / Git Push: 1** | **★最小の完全 HA（高可用性）推奨構成**。Gitaly Cluster（3重化）を含む全層で単一障害点（SPOF）を排除可能。 |
 | **Up to 100 RPS（5k RA）〜** | 〜5,000人以上 | API: 100 / Web: 10 / Git Pull: 10 / Git Push: 2〜 | Webservice と Sidekiq の完全ノード分離、Redis の用途別（Cache / Persistent）分割、PgBouncer 多段化を行う大規模構成。 |
